@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Qwen Local</string>
+    <string name="home_title">Hello, ask me\nanything…</string>
+    <string name="home_title_user">Hello %1$s,\nask me anything…</string>
+    <string name="home_badge_ready">Qwen 2.5 • 0.5B Offline</string>
+    <string name="home_badge_loading">Loading…</string>
+    <string name="home_badge_missing">No model</string>
+    <string name="home_subtitle_ready">Ready locally (%1$d MB) • 100%% offline</string>
+    <string name="home_subtitle_missing">Place the Qwen 2.5 (.task) file on the device</string>
+    <string name="home_input_hint">Ask anything or start a chat…</string>
+    <string name="btn_history_short">History</string>
+    <string name="cd_new_chat">New chat</string>
+    <string name="cd_send">Send</string>
+    <string name="cd_back">Back</string>
+
+    <string name="chip_summarize">Summarize text</string>
+    <string name="chip_summarize_prompt">Summarize in 3 short bullet points why on-device AI on mobile is useful.</string>
+    <string name="chip_explain">Explain a concept</string>
+    <string name="chip_explain_prompt">Explain simply how an SQLite database works in an Android app.</string>
+    <string name="chip_idea">Project idea</string>
+    <string name="chip_idea_prompt">Give me 3 simple mini-project ideas for Android Java development.</string>
+    <string name="chip_write">Help me write</string>
+    <string name="chip_write_prompt">Write a short professional email to apply for a mobile development internship.</string>
+
+    <string name="chat_title">Qwen 2.5 Local</string>
+    <string name="chat_empty_title">100% Offline Conversation</string>
+    <string name="chat_empty_subtitle">Everything runs on-device and is saved locally in SQLite.</string>
+    <string name="chat_no_model_status">No model — import a .task file</string>
+    <string name="chat_loading_model">Loading Qwen 2.5…</string>
+    <string name="chat_ready_status">Offline • Ready</string>
+    <string name="chat_generating_status">Thinking locally…</string>
+    <string name="chat_offline_active">Offline • Active</string>
+    <string name="prompt_hint">Ask anything offline…</string>
+    <string name="prompt_empty_warning">Please enter a message.</string>
+    <string name="empty_bot_reply">(No response generated)</string>
+    <string name="role_user">You</string>
+    <string name="role_assistant">Qwen 2.5</string>
+
+    <string name="history_title">History</string>
+    <string name="history_subtitle">Local SQLite conversations</string>
+    <string name="history_hint">Tap to open • Long press to delete</string>
+    <string name="history_empty">No saved conversations yet</string>
+    <string name="delete_conv_title">Delete conversation</string>
+    <string name="delete_conv_message">Are you sure you want to delete this conversation and its messages?</string>
+    <string name="conv_deleted">Conversation deleted.</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+
+    <string name="onboarding_title">Welcome to Qwen Local</string>
+    <string name="onboarding_subtitle">Enter your name and age so your 100% offline AI assistant always knows you.</string>
+    <string name="onboarding_name_label">Your name</string>
+    <string name="onboarding_name_hint">e.g. Alex</string>
+    <string name="onboarding_age_label">Your age</string>
+    <string name="onboarding_age_hint">e.g. 22</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_error_name">Please enter your name.</string>
+    <string name="onboarding_error_age">Please enter a valid age (1 to 120).</string>
+    <string name="onboarding_saved">Profile saved for %1$s</string>
+
+    <string name="loading_welcome_default">Welcome!</string>
+    <string name="loading_welcome_user">Hello %1$s!</string>
+    <string name="loading_model_title">Loading Qwen 2.5 model…</string>
+    <string name="loading_model_subtitle">One-time local initialization in progress. This loading screen only appears the first time.</string>
+    <string name="loading_model_missing">Model file not found on device</string>
+    <string name="loading_model_missing_hint">Place the .task file in Android/data/com.example.chatbotlocal/files/models or /data/local/tmp/llm and retry.</string>
+    <string name="loading_model_error">Failed to load the model</string>
+    <string name="loading_retry">Retry</string>
+</resources>

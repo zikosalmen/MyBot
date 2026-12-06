@@ -1,0 +1,34 @@
+# Local AI models (~500 MB+)
+models/
+*.task
+*.bin
+*.litertlm
+*.tflite
+*.gguf
+
+# Gradle & Build outputs
+.gradle/
+build/
+app/build/
+captures/
+.cxx/
+
+# Local configuration
+local.properties
+*.keystore
+*.jks
+
+# IDE
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.idea/caches/
+*.iml
+
+# OS & Misc
+.DS_Store
+Thumbs.db
+*.apk
+*.aab
+*.ap_

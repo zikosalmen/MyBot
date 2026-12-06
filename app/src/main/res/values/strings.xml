@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Qwen Local</string>
+    <string name="home_title">Bonjour, posez-moi\nune question…</string>
+    <string name="home_title_user">Bonjour %1$s,\nposez-moi une question…</string>
+    <string name="home_badge_ready">Qwen 2.5 • 0.5B Hors ligne</string>
+    <string name="home_badge_loading">Chargement…</string>
+    <string name="home_badge_missing">Modèle absent</string>
+    <string name="home_subtitle_ready">Prêt localement (%1$d Mo) • 100 %% sans Internet</string>
+    <string name="home_subtitle_missing">Placez le fichier Qwen 2.5 (.task) sur l\'appareil</string>
+    <string name="home_input_hint">Écrivez un message ou démarrez…</string>
+    <string name="btn_history_short">Historique</string>
+    <string name="cd_new_chat">Nouvelle discussion</string>
+    <string name="cd_send">Envoyer</string>
+    <string name="cd_back">Retour</string>
+
+    <string name="chip_summarize">Résumer un texte</string>
+    <string name="chip_summarize_prompt">Résume en 3 points simples l\'importance de l\'intelligence artificielle embarquée sur mobile.</string>
+    <string name="chip_explain">Expliquer un concept</string>
+    <string name="chip_explain_prompt">Explique simplement comment fonctionne une base de données SQLite sur Android.</string>
+    <string name="chip_idea">Idée de projet</string>
+    <string name="chip_idea_prompt">Donne-moi 3 idées simples de mini-projets Android en Java.</string>
+    <string name="chip_write">Rédiger un email</string>
+    <string name="chip_write_prompt">Rédige un court email professionnel pour demander un stage en développement mobile.</string>
+
+    <string name="chat_title">Qwen 2.5 Local</string>
+    <string name="chat_empty_title">Conversation 100 % hors ligne</string>
+    <string name="chat_empty_subtitle">Vos messages restent sur votre appareil et sont enregistrés dans SQLite.</string>
+    <string name="chat_no_model_status">Modèle absent — importez un .task</string>
+    <string name="chat_loading_model">Chargement de Qwen 2.5…</string>
+    <string name="chat_ready_status">Hors ligne • Prêt</string>
+    <string name="chat_generating_status">Réflexion locale en cours…</string>
+    <string name="chat_offline_active">Hors ligne • Actif</string>
+    <string name="prompt_hint">Posez votre question hors ligne…</string>
+    <string name="prompt_empty_warning">Veuillez saisir un message.</string>
+    <string name="empty_bot_reply">(Aucune réponse générée)</string>
+    <string name="role_user">Vous</string>
+    <string name="role_assistant">Qwen 2.5</string>
+
+    <string name="history_title">Historique</string>
+    <string name="history_subtitle">Conversations locales SQLite</string>
+    <string name="history_hint">Touchez pour ouvrir • Appui long pour supprimer</string>
+    <string name="history_empty">Aucune conversation enregistrée</string>
+    <string name="delete_conv_title">Supprimer la discussion</string>
+    <string name="delete_conv_message">Voulez-vous vraiment supprimer cette conversation et tous ses messages ?</string>
+    <string name="conv_deleted">Conversation supprimée.</string>
+    <string name="yes">Oui</string>
+    <string name="no">Non</string>
+
+    <string name="onboarding_title">Bienvenue sur Qwen Local</string>
+    <string name="onboarding_subtitle">Indiquez votre nom et votre âge pour personnaliser votre assistant IA 100 % hors ligne.</string>
+    <string name="onboarding_name_label">Votre nom</string>
+    <string name="onboarding_name_hint">Ex. Amine</string>
+    <string name="onboarding_age_label">Votre âge</string>
+    <string name="onboarding_age_hint">Ex. 22</string>
+    <string name="onboarding_continue">Continuer</string>
+    <string name="onboarding_error_name">Veuillez saisir votre nom.</string>
+    <string name="onboarding_error_age">Veuillez saisir un âge valide (1 à 120).</string>
+    <string name="onboarding_saved">Profil enregistré pour %1$s</string>
+
+    <string name="loading_welcome_default">Bienvenue !</string>
+    <string name="loading_welcome_user">Bonjour %1$s !</string>
+    <string name="loading_model_title">Chargement du modèle Qwen 2.5…</string>
+    <string name="loading_model_subtitle">Initialisation locale unique en cours. Ce chargement s\'effectue uniquement la première fois.</string>
+    <string name="loading_model_missing">Modèle introuvable sur l\'appareil</string>
+    <string name="loading_model_missing_hint">Placez le fichier .task dans Android/data/com.example.chatbotlocal/files/models ou /data/local/tmp/llm puis réessayez.</string>
+    <string name="loading_model_error">Erreur lors du chargement du modèle</string>
+    <string name="loading_retry">Réessayer</string>
+</resources>
