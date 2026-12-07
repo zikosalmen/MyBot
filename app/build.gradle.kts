@@ -4,14 +4,12 @@ plugins {
 
 android {
     namespace = "com.example.chatbotlocal"
-    compileSdk {
-        version = release(37)
-    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.chatbotlocal"
         minSdk = 24
-        targetSdk = 37
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 

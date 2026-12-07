@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#818CF8</color>
+    <color name="primary_dark">#A5B4FC</color>
+    <color name="primary_light">#6366F1</color>
+    <color name="primary_soft">#1E1B4B</color>
+    <color name="accent">#38BDF8</color>
+    <color name="accent_soft">#0C4A6E</color>
+
+    <color name="bg_screen">#0F172A</color>
+    <color name="bg_glow_top">#1E1B4B</color>
+    <color name="bg_glow_mid">#0F172A</color>
+    <color name="surface_white">#1E293B</color>
+    <color name="surface_chip">#1E293B</color>
+
+    <color name="bubble_bot_bg">#1E293B</color>
+    <color name="bubble_user_start">#4F46E5</color>
+    <color name="bubble_user_end">#3730A3</color>
+    <color name="bubble_user_role">#C7D2FE</color>
+    <color name="bubble_user_time">#E0E7FF</color>
+
+    <color name="border_light">#334155</color>
+    <color name="border_chip">#312E81</color>
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_muted">#64748B</color>
+
+    <color name="status_ok">#22C55E</color>
+    <color name="status_ok_bg">#14532D</color>
+    <color name="status_warn">#F87171</color>
+    <color name="status_warn_bg">#7F1D1D</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>

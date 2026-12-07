@@ -32,9 +32,9 @@
             android:src="@drawable/ic_back" />
 
         <ImageView
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="10dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="8dp"
             android:contentDescription="@string/app_name"
             android:src="@drawable/ai_orb" />
 
@@ -53,7 +53,7 @@
                 android:maxLines="1"
                 android:text="@string/chat_title"
                 android:textColor="@color/text_primary"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <LinearLayout
@@ -85,19 +85,38 @@
                     android:maxLines="1"
                     android:text="@string/chat_offline_active"
                     android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/tvActiveModeBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_pill_chip"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:maxWidth="115dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="@string/mode_general_title"
+            android:textColor="@color/primary_dark"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
         <ImageButton
-            android:id="@+id/btnChatHistory"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:id="@+id/btnChatMenu"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:background="@drawable/bg_icon_circle"
-            android:contentDescription="@string/btn_history_short"
-            android:padding="9dp"
+            android:contentDescription="@string/cd_more"
+            android:padding="8dp"
             android:scaleType="centerInside"
-            android:src="@drawable/ic_history" />
+            android:src="@drawable/ic_more" />
     </LinearLayout>
 
     <!-- Zone messages + état vide -->
@@ -112,24 +131,27 @@
             android:layout_height="match_parent"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="32dp">
+            android:padding="24dp">
 
             <ImageView
                 android:layout_width="72dp"
                 android:layout_height="72dp"
+                android:contentDescription="@string/app_name"
                 android:src="@drawable/ai_orb" />
 
             <TextView
+                android:id="@+id/tvChatEmptyModeTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:gravity="center"
-                android:text="@string/chat_empty_title"
+                android:text="@string/mode_general_title"
                 android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvChatEmptyModeDesc"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
@@ -149,6 +171,24 @@
             android:padding="12dp"
             android:transcriptMode="alwaysScroll" />
     </FrameLayout>
+
+    <!-- Suggestions contextuelles selon le mode -->
+    <HorizontalScrollView
+        android:id="@+id/hsvSuggestions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="12dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="4dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/layoutSuggestions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
 
     <!-- Barre de saisie flottante -->
     <LinearLayout
@@ -192,6 +232,18 @@
             android:padding="11dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_send" />
+
+        <ImageButton
+            android:id="@+id/btnStop"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_send_circle"
+            android:contentDescription="@string/cd_stop"
+            android:padding="12dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_stop"
+            android:visibility="gone" />
     </LinearLayout>
 
 </LinearLayout>

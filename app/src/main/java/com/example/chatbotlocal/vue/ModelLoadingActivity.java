@@ -1,12 +1,16 @@
 package com.example.chatbotlocal.vue;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -32,9 +36,14 @@ public class ModelLoadingActivity extends AppCompatActivity {
     private TextView tvLoadingSubtitle;
     private ProgressBar pbFirstModelLoad;
     private Button btnRetryLoad;
+    private Button btnImportModelLoading;
+    private Button btnSkipModelLoading;
 
     private ChatDbHelper dbHelper;
     private final ExecutorService storageExecutor = Executors.newSingleThreadExecutor();
+
+    private final ActivityResultLauncher<String[]> modelPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::handleModelImport);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +60,8 @@ public class ModelLoadingActivity extends AppCompatActivity {
         tvLoadingSubtitle = findViewById(R.id.tvLoadingSubtitle);
         pbFirstModelLoad = findViewById(R.id.pbFirstModelLoad);
         btnRetryLoad = findViewById(R.id.btnRetryLoad);
+        btnImportModelLoading = findViewById(R.id.btnImportModelLoading);
+        btnSkipModelLoading = findViewById(R.id.btnSkipModelLoading);
 
         dbHelper = new ChatDbHelper(this);
         UserProfile profile = dbHelper.getUserProfile();
@@ -59,13 +70,57 @@ public class ModelLoadingActivity extends AppCompatActivity {
         }
 
         btnRetryLoad.setOnClickListener(v -> startFirstTimeModelLoad());
+        btnImportModelLoading.setOnClickListener(v -> modelPickerLauncher.launch(new String[]{"*/*"}));
+        btnSkipModelLoading.setOnClickListener(v -> {
+            new com.example.chatbotlocal.model.UserSettings(this).setSkipModelSetup(true);
+            Intent intent = new Intent(ModelLoadingActivity.this, HomeActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        });
 
         startFirstTimeModelLoad();
+    }
+
+    private void handleModelImport(Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        pbFirstModelLoad.setVisibility(View.VISIBLE);
+        btnRetryLoad.setVisibility(View.GONE);
+        btnImportModelLoading.setVisibility(View.GONE);
+        btnSkipModelLoading.setVisibility(View.GONE);
+        tvLoadingStatus.setText(R.string.loading_model_title);
+
+        storageExecutor.execute(() -> {
+            try {
+                File imported = ModelStorageHelper.importModelFromUri(ModelLoadingActivity.this, uri);
+                runOnUiThread(() -> {
+                    Toast.makeText(ModelLoadingActivity.this,
+                            getString(R.string.settings_model_imported, imported.getName()),
+                            Toast.LENGTH_SHORT).show();
+                    startFirstTimeModelLoad();
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    pbFirstModelLoad.setVisibility(View.GONE);
+                    btnRetryLoad.setVisibility(View.VISIBLE);
+                    btnImportModelLoading.setVisibility(View.VISIBLE);
+                    tvLoadingStatus.setText(R.string.loading_model_error);
+                    tvLoadingSubtitle.setText(e.getMessage());
+                });
+            }
+        });
     }
 
     private void startFirstTimeModelLoad() {
         pbFirstModelLoad.setVisibility(View.VISIBLE);
         btnRetryLoad.setVisibility(View.GONE);
+        btnImportModelLoading.setVisibility(View.GONE);
+        btnSkipModelLoading.setVisibility(View.GONE);
         tvLoadingStatus.setText(R.string.loading_model_title);
         tvLoadingSubtitle.setText(R.string.loading_model_subtitle);
 
@@ -79,6 +134,8 @@ public class ModelLoadingActivity extends AppCompatActivity {
                         }
                         pbFirstModelLoad.setVisibility(View.GONE);
                         btnRetryLoad.setVisibility(View.VISIBLE);
+                        btnImportModelLoading.setVisibility(View.VISIBLE);
+                        btnSkipModelLoading.setVisibility(View.VISIBLE);
                         tvLoadingStatus.setText(R.string.loading_model_missing);
                         tvLoadingSubtitle.setText(R.string.loading_model_missing_hint);
                     });
@@ -111,6 +168,7 @@ public class ModelLoadingActivity extends AppCompatActivity {
                                     }
                                     pbFirstModelLoad.setVisibility(View.GONE);
                                     btnRetryLoad.setVisibility(View.VISIBLE);
+                                    btnImportModelLoading.setVisibility(View.VISIBLE);
                                     tvLoadingStatus.setText(R.string.loading_model_error);
                                     tvLoadingSubtitle.setText(message);
                                 });
@@ -124,6 +182,7 @@ public class ModelLoadingActivity extends AppCompatActivity {
                     }
                     pbFirstModelLoad.setVisibility(View.GONE);
                     btnRetryLoad.setVisibility(View.VISIBLE);
+                    btnImportModelLoading.setVisibility(View.VISIBLE);
                     tvLoadingStatus.setText(R.string.loading_model_error);
                     tvLoadingSubtitle.setText(e.getMessage());
                 });

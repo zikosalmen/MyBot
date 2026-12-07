@@ -66,4 +66,135 @@
     <string name="loading_model_missing_hint">Place the .task file in Android/data/com.example.chatbotlocal/files/models or /data/local/tmp/llm and retry.</string>
     <string name="loading_model_error">Failed to load the model</string>
     <string name="loading_retry">Retry</string>
+
+    <!-- Specialized AI Modes -->
+    <string name="mode_general_title">General Assistant</string>
+    <string name="mode_general_desc">Answers everyday questions clearly and concisely.</string>
+    <string name="mode_summary_title">Smart Summary</string>
+    <string name="mode_summary_desc">Summarizes long texts and extracts key takeaways.</string>
+    <string name="mode_translator_title">Translator</string>
+    <string name="mode_translator_desc">Translates text between French, English, Arabic, and more.</string>
+    <string name="mode_student_title">Student Tutor</string>
+    <string name="mode_student_desc">Explains scientific concepts and simplifies study notes.</string>
+    <string name="mode_writing_title">Writing Assistant</string>
+    <string name="mode_writing_desc">Proofreads, rephrases, and polishes your writing.</string>
+    <string name="mode_ideas_title">Idea Generator</string>
+    <string name="mode_ideas_desc">Brainstorms creative and structured ideas on any topic.</string>
+    <string name="mode_coding_title">Coding Assistant</string>
+    <string name="mode_coding_desc">Explains code snippets and helps understand errors.</string>
+
+    <!-- Mode Suggestions -->
+    <string name="sug_general_1">What are the benefits of an offline AI assistant?</string>
+    <string name="sug_general_2">Give me 3 tips to organize my study day better.</string>
+    <string name="sug_general_3">Explain encryption in simple terms.</string>
+
+    <string name="sug_summary_1">Summarize this text in 3 bullet points: [paste text here]</string>
+    <string name="sug_summary_2">Extract the main ideas about on-device mobile AI.</string>
+    <string name="sug_summary_3">Write a short summary of why SQLite is useful on Android.</string>
+
+    <string name="sug_translator_1">Translate to French: Hello, how can I help you today?</string>
+    <string name="sug_translator_2">Translate to Arabic: Artificial intelligence runs locally.</string>
+    <string name="sug_translator_3">Translate to English: L\'IA locale protège la vie privée.</string>
+
+    <string name="sug_student_1">Explain simply the difference between RAM and ROM.</string>
+    <string name="sug_student_2">Simplify how the MVC architecture works in Android.</string>
+    <string name="sug_student_3">Give a concrete example of an SQL JOIN query.</string>
+
+    <string name="sug_writing_1">Fix and improve: Hello I send you my resume for internship.</string>
+    <string name="sug_writing_2">Write a short professional email to request a meeting.</string>
+    <string name="sug_writing_3">Rephrase this paragraph in a more formal tone: [text]</string>
+
+    <string name="sug_ideas_1">Give me 5 useful offline Android app ideas.</string>
+    <string name="sug_ideas_2">Suggest 3 original topics for a university AI project.</string>
+    <string name="sug_ideas_3">Brainstorm ways to boost student productivity.</string>
+
+    <string name="sug_coding_1">Explain the difference between ListView and RecyclerView in Java.</string>
+    <string name="sug_coding_2">Why does NullPointerException happen in Android Java?</string>
+    <string name="sug_coding_3">Write a Java method that checks if a string is a palindrome.</string>
+
+    <!-- History & Chat actions -->
+    <string name="history_search_hint">Search by title or content…</string>
+    <string name="filter_all">All</string>
+    <string name="filter_today">Today</string>
+    <string name="filter_week">7 days</string>
+    <string name="filter_month">30 days</string>
+    <string name="cd_more">More options</string>
+    <string name="action_open">Open</string>
+    <string name="action_pin">Pin</string>
+    <string name="action_unpin">Unpin</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_summary">Conversation summary</string>
+    <string name="action_export_txt">Export as TXT</string>
+    <string name="action_export_pdf">Export as PDF</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_share">Share</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_regenerate">Regenerate</string>
+    <string name="action_transform">Transform</string>
+    <string name="transform_shorten">Shorten</string>
+    <string name="transform_expand">Expand</string>
+    <string name="transform_translate_fr">Translate to French</string>
+    <string name="transform_translate_en">Translate to English</string>
+    <string name="transform_translate_ar">Translate to Arabic</string>
+    <string name="transform_simplify">Explain simpler</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="export_error">Export error: %1$s</string>
+    <string name="save">Save</string>
+    <string name="ok">OK</string>
+    <string name="cd_stop">Stop</string>
+    <string name="generation_stopped">Generation stopped.</string>
+
+    <!-- Home & Modes -->
+    <string name="assistant_brand">Chatbot Local</string>
+    <string name="btn_new_conversation_label">New conversation</string>
+    <string name="btn_all_modes">All modes</string>
+    <string name="modes_title">Specialized AI Modes</string>
+    <string name="modes_subtitle">Choose an assistant tailored to your task</string>
+    <string name="home_modes_section">Quick modes</string>
+    <string name="chat_suggestions_label">Suggestions</string>
+    <string name="chat_change_mode">Switch mode</string>
+
+    <!-- Settings & Security -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Appearance, local AI, and privacy</string>
+    <string name="settings_appearance">Appearance &amp; Language</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_language">Interface language</string>
+    <string name="lang_fr">Français</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ar">العربية</string>
+    <string name="settings_text_size">Text size</string>
+    <string name="text_small">Small</string>
+    <string name="text_normal">Normal</string>
+    <string name="text_large">Large</string>
+    <string name="settings_model_section">Local AI Model</string>
+    <string name="settings_model_status_loaded">Loaded: %1$s</string>
+    <string name="settings_model_status_unloaded">Model not loaded in memory</string>
+    <string name="settings_import_model">Import a model (.task)</string>
+    <string name="settings_reload_model">Reload model</string>
+    <string name="settings_unload_model">Release memory</string>
+    <string name="settings_model_imported">Model imported: %1$s</string>
+    <string name="settings_model_import_error">Import failed: %1$s</string>
+    <string name="settings_storage_section">Local Storage</string>
+    <string name="settings_storage_info">%1$d conversations • %2$d messages • DB: %3$s • Models: %4$s</string>
+    <string name="settings_clear_history">Delete all history</string>
+    <string name="settings_clear_history_confirm">Permanently delete all conversations and summaries?</string>
+    <string name="settings_history_cleared">History permanently deleted.</string>
+    <string name="settings_privacy_section">Privacy &amp; Security</string>
+    <string name="settings_privacy_desc">100% offline • No account required • Zero data sent to any server • Local SQLite storage.</string>
+    <string name="settings_pin_lock">PIN code lock</string>
+    <string name="settings_pin_configure">Set / Change PIN code</string>
+    <string name="settings_pin_disabled">PIN lock disabled</string>
+    <string name="settings_pin_saved">PIN code saved</string>
+    <string name="pin_enter_title">Chatbot Local Locked</string>
+    <string name="pin_enter_subtitle">Enter your 4-digit PIN code to access your local conversations.</string>
+    <string name="pin_setup_title">New PIN code (4 digits)</string>
+    <string name="pin_hint">PIN code (4 digits)</string>
+    <string name="pin_unlock_btn">Unlock</string>
+    <string name="pin_error_invalid">Incorrect PIN code</string>
+    <string name="pin_error_length">PIN code must be 4 digits</string>
+    <string name="loading_skip_model">Continue without model</string>
 </resources>

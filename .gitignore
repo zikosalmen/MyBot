@@ -32,3 +32,8 @@ Thumbs.db
 *.apk
 *.aab
 *.ap_
+
+local.properties
+build/
+.gradle/
+.idea/

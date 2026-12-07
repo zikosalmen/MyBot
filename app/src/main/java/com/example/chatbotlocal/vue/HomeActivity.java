@@ -2,10 +2,13 @@ package com.example.chatbotlocal.vue;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.ListView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -19,20 +22,18 @@ import com.example.chatbotlocal.R;
 import com.example.chatbotlocal.ai.LocalLlmManager;
 import com.example.chatbotlocal.ai.ModelStorageHelper;
 import com.example.chatbotlocal.database.ChatDbHelper;
-import com.example.chatbotlocal.model.Conversation;
-import com.example.chatbotlocal.model.Message;
+import com.example.chatbotlocal.model.AssistantMode;
 import com.example.chatbotlocal.model.UserProfile;
+import com.example.chatbotlocal.model.UserSettings;
+import com.example.chatbotlocal.utils.LanguageHelper;
 
 import java.io.File;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
 
 /**
- * Interface principale : accueil + conversation directe avec le modèle local Qwen 2.5 0.5B.
- * Vérifie à l'ouverture que le profil (nom/âge) et le chargement initial ont été effectués.
+ * Écran d'accueil moderne de Chatbot Local :
+ * - Applique le thème, la langue et le verrouillage par code PIN
+ * - Vérifie l'onboarding et le chargement initial du modèle
+ * - Donne accès aux modes spécialisés, à l'historique, aux paramètres et à la saisie rapide
  */
 public class HomeActivity extends AppCompatActivity {
 
@@ -43,28 +44,25 @@ public class HomeActivity extends AppCompatActivity {
     private TextView tvModelStatus;
     private TextView tvHomeTitle;
     private TextView tvModelHint;
-    private View layoutHomeHero;
-    private ListView lvHomeMessages;
     private EditText etHomePrompt;
     private ImageButton btnNewChat;
-    private ImageButton btnNewConversation;
+    private Button btnStartNewChat;
     private View btnHistory;
-    private View chipSummarize;
-    private View chipExplain;
-    private View chipIdea;
-    private View chipWrite;
+    private ImageButton btnSettings;
+    private View btnAllModes;
+    private LinearLayout layoutQuickModes;
 
     private ChatDbHelper dbHelper;
     private LocalLlmManager llmManager;
     private UserProfile userProfile;
-    private MessageAdapter messageAdapter;
-    private final List<Message> messageList = new ArrayList<>();
-
-    private int conversationId = -1;
-    private String pendingPrompt = null;
+    private UserSettings settings;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        settings = new UserSettings(this);
+        settings.applySavedTheme();
+        LanguageHelper.applyLanguage(settings.getLanguageCode());
+
         super.onCreate(savedInstanceState);
 
         dbHelper = new ChatDbHelper(this);
@@ -74,8 +72,13 @@ public class HomeActivity extends AppCompatActivity {
             finish();
             return;
         }
-        if (!userProfile.isModelInitialized()) {
+        if (!userProfile.isModelInitialized() && !settings.isSkipModelSetup()) {
             startActivity(new Intent(this, ModelLoadingActivity.class));
+            finish();
+            return;
+        }
+        if (settings.isPinEnabled() && !UserSettings.isSessionUnlocked()) {
+            startActivity(new Intent(this, PinLockActivity.class));
             finish();
             return;
         }
@@ -89,7 +92,7 @@ public class HomeActivity extends AppCompatActivity {
 
         init();
         setupListeners();
-        loadConversationFromIntent(getIntent());
+        handleConversationIntentIfAny(getIntent());
         ensureModelReady();
     }
 
@@ -97,10 +100,7 @@ public class HomeActivity extends AppCompatActivity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        if (dbHelper == null) {
-            return;
-        }
-        loadConversationFromIntent(intent);
+        handleConversationIntentIfAny(intent);
     }
 
     @Override
@@ -110,10 +110,10 @@ public class HomeActivity extends AppCompatActivity {
             return;
         }
         userProfile = dbHelper.getUserProfile();
-        if (conversationId != -1 && dbHelper.getOneConversation(conversationId) == null) {
-            resetToNewConversation();
-        }
         refreshGreetingAndModelHint();
+        if (llmManager != null && llmManager.isInitialized()) {
+            showReadyStatus();
+        }
     }
 
     private void init() {
@@ -122,78 +122,125 @@ public class HomeActivity extends AppCompatActivity {
         tvModelStatus = findViewById(R.id.tvModelStatus);
         tvHomeTitle = findViewById(R.id.tvHomeTitle);
         tvModelHint = findViewById(R.id.tvModelHint);
-        layoutHomeHero = findViewById(R.id.layoutHomeHero);
-        lvHomeMessages = findViewById(R.id.lvHomeMessages);
         etHomePrompt = findViewById(R.id.etHomePrompt);
         btnNewChat = findViewById(R.id.btnNewChat);
-        btnNewConversation = findViewById(R.id.btnNewConversation);
+        btnStartNewChat = findViewById(R.id.btnStartNewChat);
         btnHistory = findViewById(R.id.btnHistory);
-        chipSummarize = findViewById(R.id.chipSummarize);
-        chipExplain = findViewById(R.id.chipExplain);
-        chipIdea = findViewById(R.id.chipIdea);
-        chipWrite = findViewById(R.id.chipWrite);
+        btnSettings = findViewById(R.id.btnSettings);
+        btnAllModes = findViewById(R.id.btnAllModes);
+        layoutQuickModes = findViewById(R.id.layoutQuickModes);
 
         llmManager = LocalLlmManager.getInstance();
-        messageAdapter = new MessageAdapter(this, messageList);
-        lvHomeMessages.setAdapter(messageAdapter);
-
+        populateQuickModes();
         refreshGreetingAndModelHint();
-        updateChatVisibility();
+    }
+
+    private void populateQuickModes() {
+        layoutQuickModes.removeAllViews();
+        int padH = dpToPx(14);
+        int padV = dpToPx(12);
+        int marginEnd = dpToPx(10);
+
+        for (AssistantMode mode : AssistantMode.values()) {
+            LinearLayout card = new LinearLayout(this);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setGravity(Gravity.START);
+            card.setBackgroundResource(R.drawable.bg_card);
+            card.setPadding(padH, padV, padH, padV);
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    dpToPx(150),
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            params.setMarginEnd(marginEnd);
+            card.setLayoutParams(params);
+
+            ImageView icon = new ImageView(this);
+            icon.setImageResource(R.drawable.ic_sparkles);
+            LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dpToPx(22), dpToPx(22));
+            icon.setLayoutParams(iconParams);
+
+            TextView tvTitle = new TextView(this);
+            tvTitle.setText(mode.getTitleResId());
+            tvTitle.setTextColor(getResources().getColor(R.color.text_primary, null));
+            tvTitle.setTextSize(13f);
+            tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+            tvTitle.setMaxLines(1);
+            tvTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            titleParams.topMargin = dpToPx(8);
+            tvTitle.setLayoutParams(titleParams);
+
+            TextView tvDesc = new TextView(this);
+            tvDesc.setText(mode.getDescriptionResId());
+            tvDesc.setTextColor(getResources().getColor(R.color.text_secondary, null));
+            tvDesc.setTextSize(11f);
+            tvDesc.setMaxLines(2);
+            tvDesc.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams descParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            descParams.topMargin = dpToPx(4);
+            tvDesc.setLayoutParams(descParams);
+
+            card.addView(icon);
+            card.addView(tvTitle);
+            card.addView(tvDesc);
+
+            card.setOnClickListener(v -> openChat(AssistantMode.fromId(mode.getId()), null));
+            layoutQuickModes.addView(card);
+        }
     }
 
     private void setupListeners() {
+        btnStartNewChat.setOnClickListener(v -> openChat(AssistantMode.GENERAL, null));
+
         btnNewChat.setOnClickListener(v -> {
             String prompt = etHomePrompt.getText().toString().trim();
+            if (prompt.isEmpty()) {
+                Toast.makeText(this, R.string.prompt_empty_warning, Toast.LENGTH_SHORT).show();
+                return;
+            }
             etHomePrompt.setText("");
-            sendPromptInMain(prompt);
+            openChat(AssistantMode.GENERAL, prompt);
         });
-
-        btnNewConversation.setOnClickListener(v -> resetToNewConversation());
 
         btnHistory.setOnClickListener(v ->
                 startActivity(new Intent(HomeActivity.this, HistoryActivity.class))
         );
 
-        bindChip(chipSummarize, R.string.chip_summarize_prompt);
-        bindChip(chipExplain, R.string.chip_explain_prompt);
-        bindChip(chipIdea, R.string.chip_idea_prompt);
-        bindChip(chipWrite, R.string.chip_write_prompt);
+        btnSettings.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, SettingsActivity.class))
+        );
+
+        btnAllModes.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, ModesActivity.class))
+        );
     }
 
-    private void bindChip(View chip, int promptResId) {
-        chip.setOnClickListener(v -> sendPromptInMain(getString(promptResId)));
+    private void openChat(AssistantMode mode, String initialPrompt) {
+        Intent intent = new Intent(HomeActivity.this, ChatActivity.class);
+        intent.putExtra(ChatActivity.EXTRA_MODE_ID, mode.getId());
+        if (initialPrompt != null && !initialPrompt.isEmpty()) {
+            intent.putExtra(ChatActivity.EXTRA_INITIAL_PROMPT, initialPrompt);
+        }
+        startActivity(intent);
     }
 
-    private void loadConversationFromIntent(Intent intent) {
+    private void handleConversationIntentIfAny(Intent intent) {
         if (intent == null) {
             return;
         }
         int requestedId = intent.getIntExtra(EXTRA_CONVERSATION_ID, -1);
         if (requestedId != -1) {
-            conversationId = requestedId;
-            messageList.clear();
-            messageList.addAll(dbHelper.getMessagesByConversation(conversationId));
-            messageAdapter.notifyDataSetChanged();
-            updateChatVisibility();
-            scrollToBottom();
+            Intent chatIntent = new Intent(this, ChatActivity.class);
+            chatIntent.putExtra(ChatActivity.EXTRA_CONVERSATION_ID, requestedId);
+            startActivity(chatIntent);
         }
-    }
-
-    private void resetToNewConversation() {
-        if (llmManager != null && llmManager.isGenerating()) {
-            return;
-        }
-        conversationId = -1;
-        messageList.clear();
-        messageAdapter.notifyDataSetChanged();
-        updateChatVisibility();
-    }
-
-    private void updateChatVisibility() {
-        boolean isEmpty = messageList.isEmpty();
-        layoutHomeHero.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
-        lvHomeMessages.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
-        btnNewConversation.setVisibility(isEmpty ? View.INVISIBLE : View.VISIBLE);
     }
 
     private void refreshGreetingAndModelHint() {
@@ -235,14 +282,8 @@ public class HomeActivity extends AppCompatActivity {
             @Override
             public void onReady(String modelName) {
                 runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    showReadyStatus();
-                    if (pendingPrompt != null && !pendingPrompt.trim().isEmpty()) {
-                        String queued = pendingPrompt.trim();
-                        pendingPrompt = null;
-                        sendPromptInMain(queued);
+                    if (!isFinishing() && !isDestroyed()) {
+                        showReadyStatus();
                     }
                 });
             }
@@ -268,125 +309,10 @@ public class HomeActivity extends AppCompatActivity {
         viewModelDot.setVisibility(View.VISIBLE);
         viewModelDot.setBackgroundResource(R.drawable.dot_online);
         tvModelStatus.setText(R.string.home_badge_ready);
-        setSendEnabled(true);
     }
 
-    private void setSendEnabled(boolean enabled) {
-        btnNewChat.setEnabled(enabled);
-        btnNewChat.setAlpha(enabled ? 1.0f : 0.45f);
-    }
-
-    private void sendPromptInMain(String promptText) {
-        if (promptText == null || promptText.trim().isEmpty()) {
-            Toast.makeText(this, R.string.prompt_empty_warning, Toast.LENGTH_SHORT).show();
-            return;
-        }
-        final String cleanPrompt = promptText.trim();
-
-        if (!llmManager.isInitialized()) {
-            File modelFile = ModelStorageHelper.findInstalledModel(this);
-            if (modelFile == null) {
-                Toast.makeText(this, R.string.chat_no_model_status, Toast.LENGTH_SHORT).show();
-                return;
-            }
-            pendingPrompt = cleanPrompt;
-            Toast.makeText(this, R.string.chat_loading_model, Toast.LENGTH_SHORT).show();
-            ensureModelReady();
-            return;
-        }
-
-        if (llmManager.isGenerating()) {
-            return;
-        }
-
-        setSendEnabled(false);
-        pbHomeStatus.setVisibility(View.VISIBLE);
-        viewModelDot.setVisibility(View.GONE);
-        tvModelStatus.setText(R.string.chat_generating_status);
-
-        String nowTime = getCurrentTime();
-        if (conversationId == -1) {
-            String title = cleanPrompt.length() > 36 ? cleanPrompt.substring(0, 36) + "…" : cleanPrompt;
-            conversationId = (int) dbHelper.insertConversation(new Conversation(title, getCurrentDateTime()));
-        }
-
-        List<Message> historySnapshot = new ArrayList<>(messageList);
-
-        Message userMsg = new Message(conversationId, Message.ROLE_USER, cleanPrompt, nowTime);
-        dbHelper.insertMessage(userMsg);
-        messageList.add(userMsg);
-
-        Message botMsg = new Message(conversationId, Message.ROLE_ASSISTANT, "…", nowTime);
-        messageList.add(botMsg);
-        final int botIndex = messageList.size() - 1;
-        updateChatVisibility();
-        messageAdapter.notifyDataSetChanged();
-        scrollToBottom();
-
-        UserProfile currentProfile = dbHelper.getUserProfile();
-        llmManager.generateReplyAsync(historySnapshot, cleanPrompt, currentProfile, new LocalLlmManager.GenerationCallback() {
-            @Override
-            public void onToken(String partialText) {
-                runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    messageList.get(botIndex).setContenu(partialText);
-                    messageAdapter.notifyDataSetChanged();
-                    scrollToBottom();
-                });
-            }
-
-            @Override
-            public void onComplete(String fullText) {
-                final String finalAnswer = fullText.isEmpty() ? getString(R.string.empty_bot_reply) : fullText;
-                final String finalTime = getCurrentTime();
-                dbHelper.insertMessage(new Message(conversationId, Message.ROLE_ASSISTANT, finalAnswer, finalTime));
-
-                runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    Message finalBotMsg = messageList.get(botIndex);
-                    finalBotMsg.setContenu(finalAnswer);
-                    finalBotMsg.setHorodatage(finalTime);
-
-                    messageAdapter.notifyDataSetChanged();
-                    scrollToBottom();
-                    showReadyStatus();
-                });
-            }
-
-            @Override
-            public void onError(String errorMessage) {
-                runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    messageList.get(botIndex).setContenu(errorMessage);
-                    messageAdapter.notifyDataSetChanged();
-                    pbHomeStatus.setVisibility(View.GONE);
-                    viewModelDot.setVisibility(View.VISIBLE);
-                    viewModelDot.setBackgroundResource(R.drawable.dot_offline);
-                    setSendEnabled(true);
-                    tvModelStatus.setText(errorMessage);
-                });
-            }
-        });
-    }
-
-    private void scrollToBottom() {
-        if (!messageList.isEmpty()) {
-            lvHomeMessages.setSelection(messageList.size() - 1);
-        }
-    }
-
-    private String getCurrentTime() {
-        return new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
-    }
-
-    private String getCurrentDateTime() {
-        return new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date());
+    private int dpToPx(int dp) {
+        return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
     @Override

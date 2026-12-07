@@ -79,4 +79,29 @@
         android:textStyle="bold"
         android:visibility="gone" />
 
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnImportModelLoading"
+        android:layout_width="220dp"
+        android:layout_height="44dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_pill_badge"
+        android:text="@string/settings_import_model"
+        android:textAllCaps="false"
+        android:textColor="@color/primary_dark"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnSkipModelLoading"
+        android:layout_width="220dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="8dp"
+        android:background="@android:color/transparent"
+        android:text="@string/loading_skip_model"
+        android:textAllCaps="false"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
 </LinearLayout>
