@@ -48,7 +48,7 @@
     <string name="no">Non</string>
 
     <string name="onboarding_title">Bienvenue sur Qwen Local</string>
-    <string name="onboarding_subtitle">Indiquez votre nom et votre âge pour personnaliser votre assistant IA 100 % hors ligne.</string>
+    <string name="onboarding_subtitle">Renseignez votre compte et choisissez votre modèle IA hors ligne.</string>
     <string name="onboarding_name_label">Votre nom</string>
     <string name="onboarding_name_hint">Ex. Amine</string>
     <string name="onboarding_age_label">Votre âge</string>
@@ -197,4 +197,51 @@
     <string name="pin_error_invalid">Code PIN incorrect</string>
     <string name="pin_error_length">Le code PIN doit contenir 4 chiffres</string>
     <string name="loading_skip_model">Continuer sans modèle</string>
+
+    <!-- Compte & Choix des modèles -->
+    <string name="onboarding_lastname_label">Nom</string>
+    <string name="onboarding_lastname_hint">Ex. Benali</string>
+    <string name="onboarding_error_lastname">Veuillez saisir votre nom.</string>
+    <string name="onboarding_firstname_label">Prénom</string>
+    <string name="onboarding_firstname_hint">Ex. Amine</string>
+    <string name="onboarding_error_firstname">Veuillez saisir votre prénom.</string>
+    <string name="onboarding_social_label">Statut social</string>
+    <string name="onboarding_social_hint">Ex. Étudiant, Salarié, Indépendant…</string>
+    <string name="onboarding_error_social">Veuillez saisir votre statut social.</string>
+    <string name="social_status_student">Étudiant(e)</string>
+    <string name="social_status_employee">Salarié(e)</string>
+    <string name="social_status_freelance">Indépendant(e)</string>
+    <string name="social_status_entrepreneur">Entrepreneur</string>
+    <string name="social_status_jobseeker">En recherche d\'emploi</string>
+    <string name="social_status_retired">Retraité(e)</string>
+    <string name="social_status_other">Autre</string>
+
+    <string name="onboarding_model_label">Modèle IA à installer</string>
+    <string name="model_1_5b_title">Qwen 2.5 • 1.5B (Plus intelligent)</string>
+    <string name="model_1_5b_desc">~1,5 Go • Meilleur raisonnement et réponses plus précises</string>
+    <string name="model_0_5b_title">Qwen 2.5 • 0.5B (Rapide &amp; Léger)</string>
+    <string name="model_0_5b_desc">~521 Mo • Plus rapide, consomme moins de mémoire</string>
+    <string name="model_badge_installed_local">Installé</string>
+    <string name="model_badge_not_installed">Non installé</string>
+    <string name="model_badge_active">Actif</string>
+
+    <string name="loading_downloading_model">Téléchargement de %1$s…</string>
+    <string name="loading_download_progress">%1$d Mo / %2$d Mo (%3$d %%)</string>
+    <string name="loading_model_named">Chargement de %1$s…</string>
+    <string name="loading_download_error">Échec du téléchargement</string>
+    <string name="loading_use_installed_model">Utiliser %1$s (installé)</string>
+
+    <string name="settings_account_section">Espace Compte</string>
+    <string name="settings_account_save">Enregistrer le compte</string>
+    <string name="settings_account_saved">Compte enregistré avec succès</string>
+    <string name="settings_models_choice_hint">Installez le modèle de votre choix. Si les deux sont installés, choisissez celui avec lequel parler :</string>
+    <string name="settings_model_install">Installer (%1$d Mo)</string>
+    <string name="settings_model_installing">Téléchargement : %1$d %% (%2$d / %3$d Mo)</string>
+    <string name="settings_model_select_to_chat">Utiliser pour parler</string>
+    <string name="settings_model_selected">Modèle actif : %1$s</string>
+    <string name="settings_model_delete">Supprimer</string>
+    <string name="settings_model_deleted">Modèle supprimé : %1$s</string>
+    <string name="settings_model_download_error">Erreur de téléchargement : %1$s</string>
+    <string name="home_badge_ready_named">%1$s Hors ligne</string>
+    <string name="home_subtitle_ready_named">%1$s prêt (%2$d Mo) • 100 %% sans Internet</string>
 </resources>

@@ -48,7 +48,7 @@
     <string name="no">لا</string>
 
     <string name="onboarding_title">مرحباً بك في Chatbot Local</string>
-    <string name="onboarding_subtitle">أدخل اسمك وعمرك لتخصيص مساعدك الذكي الذي يعمل 100% دون إنترنت.</string>
+    <string name="onboarding_subtitle">أدخل بيانات حسابك واختر نموذج الذكاء الاصطناعي المحلي.</string>
     <string name="onboarding_name_label">اسمك</string>
     <string name="onboarding_name_hint">مثال: أمين</string>
     <string name="onboarding_age_label">عمرك</string>
@@ -186,4 +186,51 @@
     <string name="pin_error_invalid">رمز PIN غير صحيح</string>
     <string name="pin_error_length">يجب أن يتكون رمز PIN من 4 أرقام</string>
     <string name="loading_skip_model">المتابعة بدون نموذج</string>
+
+    <!-- الحساب واختيار النماذج -->
+    <string name="onboarding_lastname_label">اللقب</string>
+    <string name="onboarding_lastname_hint">مثال: بن علي</string>
+    <string name="onboarding_error_lastname">يرجى إدخال اللقب.</string>
+    <string name="onboarding_firstname_label">الاسم الأول</string>
+    <string name="onboarding_firstname_hint">مثال: أمين</string>
+    <string name="onboarding_error_firstname">يرجى إدخال الاسم الأول.</string>
+    <string name="onboarding_social_label">الحالة الاجتماعية</string>
+    <string name="onboarding_social_hint">مثال: طالب، موظف، مستقل…</string>
+    <string name="onboarding_error_social">يرجى إدخال الحالة الاجتماعية.</string>
+    <string name="social_status_student">طالب</string>
+    <string name="social_status_employee">موظف</string>
+    <string name="social_status_freelance">عمل حر</string>
+    <string name="social_status_entrepreneur">رائد أعمال</string>
+    <string name="social_status_jobseeker">باحث عن عمل</string>
+    <string name="social_status_retired">متقاعد</string>
+    <string name="social_status_other">أخرى</string>
+
+    <string name="onboarding_model_label">نموذج الذكاء الاصطناعي للتثبيت</string>
+    <string name="model_1_5b_title">Qwen 2.5 • 1.5B (أكثر ذكاءً)</string>
+    <string name="model_1_5b_desc">~1.5 غيغابايت • تفكير أقوى وإجابات أدق</string>
+    <string name="model_0_5b_title">Qwen 2.5 • 0.5B (سريع وخفيف)</string>
+    <string name="model_0_5b_desc">~521 ميغابايت • أسرع وأقل استهلاكاً للذاكرة</string>
+    <string name="model_badge_installed_local">مثبّت</string>
+    <string name="model_badge_not_installed">غير مثبّت</string>
+    <string name="model_badge_active">نشط</string>
+
+    <string name="loading_downloading_model">جارٍ تنزيل %1$s…</string>
+    <string name="loading_download_progress">%1$d ميغابايت / %2$d ميغابايت (%3$d %%)</string>
+    <string name="loading_model_named">جارٍ تحميل %1$s…</string>
+    <string name="loading_download_error">فشل التنزيل</string>
+    <string name="loading_use_installed_model">استخدام %1$s (مثبّت)</string>
+
+    <string name="settings_account_section">مساحة الحساب</string>
+    <string name="settings_account_save">حفظ الحساب</string>
+    <string name="settings_account_saved">تم حفظ بيانات الحساب</string>
+    <string name="settings_models_choice_hint">ثبّت أحد النموذجين أو كليهما، ثم اختر النموذج الذي تريد التحدث معه:</string>
+    <string name="settings_model_install">تثبيت (%1$d ميغابايت)</string>
+    <string name="settings_model_installing">التنزيل: %1$d %% (%2$d / %3$d ميغابايت)</string>
+    <string name="settings_model_select_to_chat">اختيار للمحادثة</string>
+    <string name="settings_model_selected">النموذج النشط: %1$s</string>
+    <string name="settings_model_delete">حذف</string>
+    <string name="settings_model_deleted">تم حذف النموذج: %1$s</string>
+    <string name="settings_model_download_error">خطأ في التنزيل: %1$s</string>
+    <string name="home_badge_ready_named">%1$s دون إنترنت</string>
+    <string name="home_subtitle_ready_named">%1$s جاهز (%2$d ميغابايت) • 100%% بدون إنترنت</string>
 </resources>

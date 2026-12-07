@@ -104,6 +104,7 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
         if (messageAdapter != null) {
             messageAdapter.notifyDataSetChanged();
         }
+        initializeLocalModel();
     }
 
     private void init() {
@@ -325,23 +326,24 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
     }
 
     private void initializeLocalModel() {
-        if (llmManager.isInitialized()) {
-            pbModelLoading.setVisibility(View.GONE);
-            viewChatDot.setVisibility(View.VISIBLE);
-            viewChatDot.setBackgroundResource(R.drawable.dot_online);
-            setSendEnabled(true);
-            tvChatStatus.setText(R.string.chat_ready_status);
-            runPendingPromptIfAny();
-            return;
-        }
-
-        File modelFile = ModelStorageHelper.findInstalledModel(this);
+        UserProfile profile = dbHelper.getUserProfile();
+        File modelFile = ModelStorageHelper.findActiveOrFallbackModel(this, profile);
         if (modelFile == null) {
             pbModelLoading.setVisibility(View.GONE);
             viewChatDot.setVisibility(View.VISIBLE);
             viewChatDot.setBackgroundResource(R.drawable.dot_offline);
             setSendEnabled(false);
             tvChatStatus.setText(R.string.chat_no_model_status);
+            return;
+        }
+
+        if (llmManager.isInitialized() && modelFile.getAbsolutePath().equals(llmManager.getLoadedModelPath())) {
+            pbModelLoading.setVisibility(View.GONE);
+            viewChatDot.setVisibility(View.VISIBLE);
+            viewChatDot.setBackgroundResource(R.drawable.dot_online);
+            setSendEnabled(true);
+            tvChatStatus.setText(R.string.chat_ready_status);
+            runPendingPromptIfAny();
             return;
         }
 

@@ -20,6 +20,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.chatbotlocal.R;
 import com.example.chatbotlocal.ai.LocalLlmManager;
+import com.example.chatbotlocal.ai.ModelCatalog;
+import com.example.chatbotlocal.ai.ModelInfo;
 import com.example.chatbotlocal.ai.ModelStorageHelper;
 import com.example.chatbotlocal.database.ChatDbHelper;
 import com.example.chatbotlocal.model.AssistantMode;
@@ -111,9 +113,7 @@ public class HomeActivity extends AppCompatActivity {
         }
         userProfile = dbHelper.getUserProfile();
         refreshGreetingAndModelHint();
-        if (llmManager != null && llmManager.isInitialized()) {
-            showReadyStatus();
-        }
+        ensureModelReady();
     }
 
     private void init() {
@@ -244,33 +244,41 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void refreshGreetingAndModelHint() {
-        if (userProfile != null && userProfile.getNom() != null && !userProfile.getNom().trim().isEmpty()) {
-            tvHomeTitle.setText(getString(R.string.home_title_user, userProfile.getNom().trim()));
+        if (userProfile != null && !userProfile.getDisplayFirstName().isEmpty()) {
+            tvHomeTitle.setText(getString(R.string.home_title_user, userProfile.getDisplayFirstName()));
         } else {
             tvHomeTitle.setText(R.string.home_title);
         }
 
-        File modelFile = ModelStorageHelper.findInstalledModel(this);
+        ModelInfo activeInfo = getActiveModelInfo();
+        File modelFile = ModelStorageHelper.findActiveOrFallbackModel(this, userProfile);
         if (modelFile != null) {
             long sizeMb = modelFile.length() / (1024 * 1024);
-            tvModelHint.setText(getString(R.string.home_subtitle_ready, sizeMb));
+            tvModelHint.setText(getString(R.string.home_subtitle_ready_named, activeInfo.getDisplayName(), sizeMb));
         } else {
             tvModelHint.setText(R.string.home_subtitle_missing);
         }
     }
 
-    private void ensureModelReady() {
-        if (llmManager.isInitialized()) {
-            showReadyStatus();
-            return;
+    private ModelInfo getActiveModelInfo() {
+        if (userProfile != null && userProfile.getSelectedModelId() != null) {
+            return ModelCatalog.getById(userProfile.getSelectedModelId());
         }
+        return ModelCatalog.QWEN_1_5B;
+    }
 
-        File modelFile = ModelStorageHelper.findInstalledModel(this);
+    private void ensureModelReady() {
+        File modelFile = ModelStorageHelper.findActiveOrFallbackModel(this, userProfile);
         if (modelFile == null) {
             pbHomeStatus.setVisibility(View.GONE);
             viewModelDot.setVisibility(View.VISIBLE);
             viewModelDot.setBackgroundResource(R.drawable.dot_offline);
             tvModelStatus.setText(R.string.home_badge_missing);
+            return;
+        }
+
+        if (llmManager.isInitialized() && modelFile.getAbsolutePath().equals(llmManager.getLoadedModelPath())) {
+            showReadyStatus();
             return;
         }
 
@@ -308,7 +316,7 @@ public class HomeActivity extends AppCompatActivity {
         pbHomeStatus.setVisibility(View.GONE);
         viewModelDot.setVisibility(View.VISIBLE);
         viewModelDot.setBackgroundResource(R.drawable.dot_online);
-        tvModelStatus.setText(R.string.home_badge_ready);
+        tvModelStatus.setText(getString(R.string.home_badge_ready_named, getActiveModelInfo().getDisplayName()));
     }
 
     private int dpToPx(int dp) {

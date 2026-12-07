@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Aucune permission INTERNET : fonctionnement 100% hors ligne -->
+    <!-- Permission INTERNET utilisée uniquement pour télécharger un modèle choisi lors de l'installation ; l'inférence IA reste 100% hors ligne -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"

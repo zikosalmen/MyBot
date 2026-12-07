@@ -67,12 +67,25 @@ public class PromptManager {
         sb.append("<|im_start|>system\n");
         sb.append(getSystemInstruction(mode));
 
-        if (userProfile != null && userProfile.getNom() != null && !userProfile.getNom().trim().isEmpty()) {
-            sb.append(" Informations sur l'utilisateur : il s'appelle ")
-                    .append(userProfile.getNom().trim())
-                    .append(" et a ")
-                    .append(userProfile.getAge())
-                    .append(" ans.");
+        if (userProfile != null) {
+            StringBuilder info = new StringBuilder();
+            if (userProfile.getPrenom() != null && !userProfile.getPrenom().trim().isEmpty()) {
+                info.append("Prénom : ").append(userProfile.getPrenom().trim()).append(". ");
+            }
+            if (userProfile.getNom() != null && !userProfile.getNom().trim().isEmpty()) {
+                info.append("Nom : ").append(userProfile.getNom().trim()).append(". ");
+            }
+            if (userProfile.getAge() > 0) {
+                info.append("Âge : ").append(userProfile.getAge()).append(" ans. ");
+            }
+            if (userProfile.getStatutSocial() != null && !userProfile.getStatutSocial().trim().isEmpty()) {
+                info.append("Statut social : ").append(userProfile.getStatutSocial().trim()).append(". ");
+            }
+            if (info.length() > 0) {
+                sb.append("\nInformations permanentes sur l'utilisateur : ")
+                        .append(info.toString().trim())
+                        .append(" Tu connais toujours ces informations (nom, prénom, âge et statut social) et tu les utilises naturellement dans tes réponses.");
+            }
         }
 
         if (conversationSummary != null && !conversationSummary.trim().isEmpty()) {

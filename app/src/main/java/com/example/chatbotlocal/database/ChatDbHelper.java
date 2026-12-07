@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 import androidx.annotation.Nullable;
 
+import com.example.chatbotlocal.ai.ModelCatalog;
 import com.example.chatbotlocal.model.AssistantMode;
 import com.example.chatbotlocal.model.Conversation;
 import com.example.chatbotlocal.model.ConversationSummary;
@@ -20,8 +21,10 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Helper SQLite pour la persistance locale des conversations, messages, résumés et profil.
@@ -30,7 +33,7 @@ import java.util.Locale;
 public class ChatDbHelper extends SQLiteOpenHelper {
 
     public static final String DATABASE_NAME = "chatbotLocalDB";
-    public static final int DATABASE_VERSION = 3;
+    public static final int DATABASE_VERSION = 4;
 
     public static final String TABLE_CONVERSATION = "conversation";
     public static final String TABLE_MESSAGE = "message";
@@ -76,7 +79,10 @@ public class ChatDbHelper extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_USER_PROFILE + " ("
                 + "_id INTEGER PRIMARY KEY, "
                 + "nom TEXT NOT NULL, "
+                + "prenom TEXT NOT NULL DEFAULT '', "
                 + "age INTEGER NOT NULL, "
+                + "statut_social TEXT NOT NULL DEFAULT '', "
+                + "selected_model_id TEXT NOT NULL DEFAULT '" + ModelCatalog.ID_QWEN_1_5B + "', "
                 + "model_initialized INTEGER NOT NULL DEFAULT 0)");
     }
 
@@ -96,34 +102,81 @@ public class ChatDbHelper extends SQLiteOpenHelper {
             createUserProfileTable(db);
         }
         if (oldVersion < 3) {
-            db.execSQL("ALTER TABLE " + TABLE_CONVERSATION + " ADD COLUMN mode_id TEXT NOT NULL DEFAULT 'general'");
-            db.execSQL("ALTER TABLE " + TABLE_CONVERSATION + " ADD COLUMN is_pinned INTEGER NOT NULL DEFAULT 0");
-            db.execSQL("ALTER TABLE " + TABLE_CONVERSATION + " ADD COLUMN updated_at TEXT");
+            Set<String> convCols = getTableColumns(db, TABLE_CONVERSATION);
+            if (!convCols.contains("mode_id")) {
+                db.execSQL("ALTER TABLE " + TABLE_CONVERSATION + " ADD COLUMN mode_id TEXT NOT NULL DEFAULT 'general'");
+            }
+            if (!convCols.contains("is_pinned")) {
+                db.execSQL("ALTER TABLE " + TABLE_CONVERSATION + " ADD COLUMN is_pinned INTEGER NOT NULL DEFAULT 0");
+            }
+            if (!convCols.contains("updated_at")) {
+                db.execSQL("ALTER TABLE " + TABLE_CONVERSATION + " ADD COLUMN updated_at TEXT");
+            }
             createSummaryTable(db);
         }
+        if (oldVersion < 4) {
+            createUserProfileTable(db);
+            Set<String> profileCols = getTableColumns(db, TABLE_USER_PROFILE);
+            if (!profileCols.contains("prenom")) {
+                db.execSQL("ALTER TABLE " + TABLE_USER_PROFILE + " ADD COLUMN prenom TEXT NOT NULL DEFAULT ''");
+            }
+            if (!profileCols.contains("statut_social")) {
+                db.execSQL("ALTER TABLE " + TABLE_USER_PROFILE + " ADD COLUMN statut_social TEXT NOT NULL DEFAULT ''");
+            }
+            if (!profileCols.contains("selected_model_id")) {
+                db.execSQL("ALTER TABLE " + TABLE_USER_PROFILE + " ADD COLUMN selected_model_id TEXT NOT NULL DEFAULT '"
+                        + ModelCatalog.ID_QWEN_0_5B + "'");
+            }
+        }
+    }
+
+    private Set<String> getTableColumns(SQLiteDatabase db, String tableName) {
+        Set<String> columns = new HashSet<>();
+        Cursor cursor = db.rawQuery("PRAGMA table_info(" + tableName + ")", null);
+        int nameIndex = cursor.getColumnIndex("name");
+        while (cursor.moveToNext()) {
+            if (nameIndex >= 0) {
+                columns.add(cursor.getString(nameIndex));
+            }
+        }
+        cursor.close();
+        return columns;
     }
 
     // --- Opérations LMD sur le profil utilisateur ---
 
-    public void saveUserProfile(String nom, int age) {
+    public void saveUserProfile(String nom, String prenom, int age, String statutSocial, String selectedModelId) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues cv = new ContentValues();
         cv.put("_id", 1);
         cv.put("nom", nom);
+        cv.put("prenom", prenom);
         cv.put("age", age);
+        cv.put("statut_social", statutSocial);
+        if (selectedModelId != null && !selectedModelId.isEmpty()) {
+            cv.put("selected_model_id", selectedModelId);
+        }
 
         int updated = db.update(TABLE_USER_PROFILE, cv, "_id=?", new String[]{"1"});
         if (updated == 0) {
+            if (!cv.containsKey("selected_model_id")) {
+                cv.put("selected_model_id", ModelCatalog.ID_QWEN_1_5B);
+            }
             cv.put("model_initialized", 0);
             db.insert(TABLE_USER_PROFILE, null, cv);
         }
         db.close();
     }
 
+    public void saveUserAccount(String nom, String prenom, int age, String statutSocial) {
+        saveUserProfile(nom, prenom, age, statutSocial, null);
+    }
+
     public UserProfile getUserProfile() {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.rawQuery(
-                "SELECT _id, nom, age, model_initialized FROM " + TABLE_USER_PROFILE + " WHERE _id=1",
+                "SELECT _id, nom, prenom, age, statut_social, selected_model_id, model_initialized FROM "
+                        + TABLE_USER_PROFILE + " WHERE _id=1",
                 null
         );
         UserProfile profile = null;
@@ -131,8 +184,11 @@ public class ChatDbHelper extends SQLiteOpenHelper {
             profile = new UserProfile(
                     cursor.getInt(0),
                     cursor.getString(1),
-                    cursor.getInt(2),
-                    cursor.getInt(3) == 1
+                    cursor.getString(2),
+                    cursor.getInt(3),
+                    cursor.getString(4),
+                    cursor.getString(5),
+                    cursor.getInt(6) == 1
             );
         }
         cursor.close();
@@ -140,10 +196,21 @@ public class ChatDbHelper extends SQLiteOpenHelper {
         return profile;
     }
 
-    public void markModelInitialized() {
+    public void updateSelectedModel(String modelId) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("selected_model_id", modelId);
+        db.update(TABLE_USER_PROFILE, cv, "_id=?", new String[]{"1"});
+        db.close();
+    }
+
+    public void markModelInitialized(String modelId) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues cv = new ContentValues();
         cv.put("model_initialized", 1);
+        if (modelId != null && !modelId.isEmpty()) {
+            cv.put("selected_model_id", modelId);
+        }
         db.update(TABLE_USER_PROFILE, cv, "_id=?", new String[]{"1"});
         db.close();
     }

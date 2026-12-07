@@ -5,19 +5,33 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.provider.OpenableColumns;
 
+import com.example.chatbotlocal.model.UserProfile;
+
+import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Gère la localisation et l'importation locale du fichier modèle Qwen 2.5 0.5B (.task / .bin)
- * afin de garantir un fonctionnement 100% hors ligne sans permission de stockage complexe.
+ * Gère la localisation, le téléchargement automatique et l'importation locale
+ * des modèles Qwen 2.5 (0.5B rapide et 1.5B plus intelligent).
  */
 public class ModelStorageHelper {
 
-    public static final String DEFAULT_MODEL_FILENAME = "Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task";
+    public static final String DEFAULT_MODEL_FILENAME = ModelCatalog.QWEN_0_5B.getFileName();
+    private static final long MIN_VALID_MODEL_BYTES = 50L * 1024L * 1024L;
+
+    public interface DownloadProgressListener {
+        void onProgress(long downloadedBytes, long totalBytes, int percent);
+    }
 
     public static File getInternalModelsDir(Context context) {
         File dir = new File(context.getFilesDir(), "models");
@@ -27,33 +41,254 @@ public class ModelStorageHelper {
         return dir;
     }
 
-    /**
-     * Recherche un fichier modèle (.task ou .bin) déjà présent sur l'appareil :
-     * 1) Stockage interne privé de l'app (importé via le sélecteur de fichiers)
-     * 2) Stockage externe privé de l'app (Android/data/.../files/models)
-     * 3) Dossier développeur ADB (/data/local/tmp/llm)
-     */
-    public static File findInstalledModel(Context context) {
-        File internalMatch = findModelInDirectory(getInternalModelsDir(context));
-        if (internalMatch != null) {
-            return internalMatch;
-        }
+    public static boolean isModelInstalled(Context context, ModelInfo model) {
+        return findModelFile(context, model) != null;
+    }
 
+    public static List<ModelInfo> getInstalledModels(Context context) {
+        List<ModelInfo> installed = new ArrayList<>();
+        for (ModelInfo info : ModelCatalog.getAllModels()) {
+            if (isModelInstalled(context, info)) {
+                installed.add(info);
+            }
+        }
+        return installed;
+    }
+
+    /**
+     * Recherche le fichier d'un modèle spécifique dans les répertoires supportés.
+     */
+    public static File findModelFile(Context context, ModelInfo model) {
+        if (context == null || model == null) {
+            return null;
+        }
+        for (File dir : getSearchDirectories(context)) {
+            File exact = new File(dir, model.getFileName());
+            if (exact.isFile() && exact.length() > MIN_VALID_MODEL_BYTES) {
+                return exact;
+            }
+            File keywordMatch = findModelInDirectoryByKeyword(dir, model.getMatchKeyword());
+            if (keywordMatch != null) {
+                return keywordMatch;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Retourne le fichier du modèle choisi par l'utilisateur s'il est installé,
+     * sinon un autre modèle installé disponible.
+     */
+    public static File findActiveOrFallbackModel(Context context, UserProfile profile) {
+        if (profile != null && profile.getSelectedModelId() != null) {
+            ModelInfo selected = ModelCatalog.getById(profile.getSelectedModelId());
+            File selectedFile = findModelFile(context, selected);
+            if (selectedFile != null) {
+                return selectedFile;
+            }
+        }
+        return findInstalledModel(context);
+    }
+
+    public static File findInstalledModel(Context context) {
+        for (ModelInfo info : ModelCatalog.getAllModels()) {
+            File match = findModelFile(context, info);
+            if (match != null) {
+                return match;
+            }
+        }
+        for (File dir : getSearchDirectories(context)) {
+            File anyMatch = findModelInDirectory(dir);
+            if (anyMatch != null) {
+                return anyMatch;
+            }
+        }
+        return null;
+    }
+
+    private static List<File> getSearchDirectories(Context context) {
+        List<File> dirs = new ArrayList<>();
+        dirs.add(getInternalModelsDir(context));
         File externalBase = context.getExternalFilesDir(null);
         if (externalBase != null) {
-            File externalModels = new File(externalBase, "models");
-            File externalMatch = findModelInDirectory(externalModels);
-            if (externalMatch != null) {
-                return externalMatch;
-            }
-            File rootExternalMatch = findModelInDirectory(externalBase);
-            if (rootExternalMatch != null) {
-                return rootExternalMatch;
+            dirs.add(new File(externalBase, "models"));
+            dirs.add(externalBase);
+        }
+        dirs.add(new File("/data/local/tmp/llm"));
+        return dirs;
+    }
+
+    private static File findModelInDirectoryByKeyword(File dir, String keyword) {
+        if (dir == null || !dir.exists() || !dir.isDirectory() || keyword == null) {
+            return null;
+        }
+        File[] files = dir.listFiles();
+        if (files == null) {
+            return null;
+        }
+        String lowerKey = keyword.toLowerCase(Locale.ROOT);
+        for (File file : files) {
+            if (file.isFile()
+                    && isSupportedModelFile(file.getName())
+                    && file.length() > MIN_VALID_MODEL_BYTES
+                    && file.getName().toLowerCase(Locale.ROOT).contains(lowerKey)) {
+                return file;
             }
         }
+        return null;
+    }
 
-        File tmpLlmDir = new File("/data/local/tmp/llm");
-        return findModelInDirectory(tmpLlmDir);
+    private static File findModelInDirectory(File dir) {
+        if (dir == null || !dir.exists() || !dir.isDirectory()) {
+            return null;
+        }
+        File[] files = dir.listFiles();
+        if (files == null) {
+            return null;
+        }
+        for (File file : files) {
+            if (file.isFile() && isSupportedModelFile(file.getName()) && file.length() > MIN_VALID_MODEL_BYTES) {
+                return file;
+            }
+        }
+        return null;
+    }
+
+    public static boolean isSupportedModelFile(String filename) {
+        if (filename == null) {
+            return false;
+        }
+        String lower = filename.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".task") || lower.endsWith(".bin") || lower.endsWith(".litertlm");
+    }
+
+    /**
+     * Télécharge automatiquement le modèle choisi depuis Hugging Face vers le stockage interne privé.
+     */
+    public static File downloadModel(
+            Context context,
+            ModelInfo model,
+            AtomicBoolean cancelled,
+            DownloadProgressListener listener
+    ) throws IOException {
+        File existing = findModelFile(context, model);
+        if (existing != null) {
+            return existing;
+        }
+
+        File modelsDir = getInternalModelsDir(context);
+        File partFile = new File(modelsDir, model.getFileName() + ".part");
+        File finalFile = new File(modelsDir, model.getFileName());
+        if (partFile.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            partFile.delete();
+        }
+
+        HttpURLConnection connection = openConnectionFollowingRedirects(model.getDownloadUrl());
+        long totalBytes = connection.getContentLengthLong();
+        if (totalBytes <= 0) {
+            totalBytes = (long) model.getApproxSizeMb() * 1024L * 1024L;
+        }
+
+        try (InputStream in = new BufferedInputStream(connection.getInputStream(), 64 * 1024);
+             OutputStream out = new FileOutputStream(partFile)) {
+            byte[] buffer = new byte[64 * 1024];
+            long downloaded = 0L;
+            int lastPercent = -1;
+            long lastNotifyTime = 0L;
+            int bytesRead;
+
+            while ((bytesRead = in.read(buffer)) != -1) {
+                if (cancelled != null && cancelled.get()) {
+                    throw new IOException("Téléchargement annulé.");
+                }
+                out.write(buffer, 0, bytesRead);
+                downloaded += bytesRead;
+
+                int percent = totalBytes > 0 ? (int) Math.min(100L, (downloaded * 100L) / totalBytes) : 0;
+                long now = System.currentTimeMillis();
+                if (listener != null && (percent != lastPercent || now - lastNotifyTime >= 350L)) {
+                    lastPercent = percent;
+                    lastNotifyTime = now;
+                    listener.onProgress(downloaded, totalBytes, percent);
+                }
+            }
+            out.flush();
+        } catch (IOException e) {
+            //noinspection ResultOfMethodCallIgnored
+            partFile.delete();
+            throw e;
+        } finally {
+            connection.disconnect();
+        }
+
+        if (partFile.length() <= MIN_VALID_MODEL_BYTES) {
+            //noinspection ResultOfMethodCallIgnored
+            partFile.delete();
+            throw new IOException("Fichier téléchargé incomplet ou invalide.");
+        }
+
+        if (finalFile.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            finalFile.delete();
+        }
+        if (!partFile.renameTo(finalFile)) {
+            throw new IOException("Impossible de finaliser le fichier modèle.");
+        }
+        return finalFile;
+    }
+
+    private static HttpURLConnection openConnectionFollowingRedirects(String urlString) throws IOException {
+        String currentUrl = urlString;
+        for (int i = 0; i < 6; i++) {
+            URL url = new URL(currentUrl);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(20_000);
+            conn.setReadTimeout(30_000);
+            conn.setRequestProperty("User-Agent", "ChatbotLocalAndroid/1.0");
+            int code = conn.getResponseCode();
+            if (code == HttpURLConnection.HTTP_MOVED_TEMP
+                    || code == HttpURLConnection.HTTP_MOVED_PERM
+                    || code == HttpURLConnection.HTTP_SEE_OTHER
+                    || code == 307
+                    || code == 308) {
+                String location = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (location == null || location.isEmpty()) {
+                    throw new IOException("Redirection invalide (HTTP " + code + ").");
+                }
+                currentUrl = new URL(url, location).toString();
+                continue;
+            }
+            if (code >= 200 && code < 300) {
+                return conn;
+            }
+            conn.disconnect();
+            throw new IOException("Erreur serveur HTTP " + code);
+        }
+        throw new IOException("Trop de redirections lors du téléchargement.");
+    }
+
+    public static boolean deleteModel(Context context, ModelInfo model) {
+        if (context == null || model == null) {
+            return false;
+        }
+        boolean deletedAny = false;
+        for (File dir : getSearchDirectories(context)) {
+            if ("/data/local/tmp/llm".equals(dir.getAbsolutePath())) {
+                continue;
+            }
+            File exact = new File(dir, model.getFileName());
+            if (exact.exists() && exact.delete()) {
+                deletedAny = true;
+            }
+            File keywordMatch = findModelInDirectoryByKeyword(dir, model.getMatchKeyword());
+            if (keywordMatch != null && keywordMatch.delete()) {
+                deletedAny = true;
+            }
+        }
+        return deletedAny;
     }
 
     /**
@@ -95,33 +330,6 @@ public class ModelStorageHelper {
         }
     }
 
-    private static File findModelInDirectory(File dir) {
-        if (dir == null || !dir.exists() || !dir.isDirectory()) {
-            return null;
-        }
-        File[] files = dir.listFiles();
-        if (files == null) {
-            return null;
-        }
-        for (File file : files) {
-            if (file.isFile() && isSupportedModelFile(file.getName()) && file.length() > 1024 * 1024) {
-                return file;
-            }
-        }
-        return null;
-    }
-
-    public static boolean isSupportedModelFile(String filename) {
-        if (filename == null) {
-            return false;
-        }
-        String lower = filename.toLowerCase();
-        return lower.endsWith(".task") || lower.endsWith(".bin") || lower.endsWith(".litertlm");
-    }
-
-    /**
-     * Copie le modèle choisi par l'utilisateur (ex: depuis Téléchargements) vers le dossier privé de l'app.
-     */
     public static File importModelFromUri(Context context, Uri uri) throws IOException {
         String fileName = resolveFileName(context, uri);
         if (!isSupportedModelFile(fileName)) {
