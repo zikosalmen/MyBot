@@ -242,6 +242,7 @@
     <string name="settings_model_delete">Supprimer</string>
     <string name="settings_model_deleted">Modèle supprimé : %1$s</string>
     <string name="settings_model_download_error">Erreur de téléchargement : %1$s</string>
+    <string name="error_no_internet_download">Aucune connexion Internet. Désactivez le mode avion ou activez le Wi-Fi pour télécharger ce modèle.</string>
     <string name="home_badge_ready_named">%1$s Hors ligne</string>
     <string name="home_subtitle_ready_named">%1$s prêt (%2$d Mo) • 100 %% sans Internet</string>
 </resources>

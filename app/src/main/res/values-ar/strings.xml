@@ -231,6 +231,7 @@
     <string name="settings_model_delete">حذف</string>
     <string name="settings_model_deleted">تم حذف النموذج: %1$s</string>
     <string name="settings_model_download_error">خطأ في التنزيل: %1$s</string>
+    <string name="error_no_internet_download">لا يوجد اتصال بالإنترنت. يرجى إيقاف وضع الطيران أو تفعيل Wi-Fi لتنزيل النموذج.</string>
     <string name="home_badge_ready_named">%1$s دون إنترنت</string>
     <string name="home_subtitle_ready_named">%1$s جاهز (%2$d ميغابايت) • 100%% بدون إنترنت</string>
 </resources>

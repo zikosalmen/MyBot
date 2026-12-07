@@ -356,7 +356,7 @@ public class SettingsActivity extends AppCompatActivity {
         boolean isDownloadingThis = model.getId().equals(downloadingModelId);
         boolean anyDownloading = downloadingModelId != null;
 
-        card.setBackgroundResource(isActive ? R.drawable.bg_pill_chip : R.drawable.bg_pill_badge);
+        card.setBackgroundResource(isActive ? R.drawable.bg_model_card_active : R.drawable.bg_model_card);
 
         if (isActive && isInstalled) {
             badge.setText(R.string.model_badge_active);
@@ -474,6 +474,10 @@ public class SettingsActivity extends AppCompatActivity {
                     activateInstalledModel(model, downloaded);
                 });
             } catch (Exception e) {
+                final String friendlyError = (e instanceof java.net.UnknownHostException
+                        || e instanceof java.net.ConnectException)
+                        ? getString(R.string.error_no_internet_download)
+                        : getString(R.string.settings_model_download_error, e.getMessage());
                 runOnUiThread(() -> {
                     downloadingModelId = null;
                     pb.setVisibility(View.GONE);
@@ -482,7 +486,7 @@ public class SettingsActivity extends AppCompatActivity {
                         refreshModelCardsAndStatus();
                         Toast.makeText(
                                 SettingsActivity.this,
-                                getString(R.string.settings_model_download_error, e.getMessage()),
+                                friendlyError,
                                 Toast.LENGTH_LONG
                         ).show();
                     }

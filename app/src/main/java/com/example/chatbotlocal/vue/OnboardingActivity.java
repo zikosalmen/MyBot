@@ -128,8 +128,8 @@ public class OnboardingActivity extends AppCompatActivity {
         boolean is15B = ModelCatalog.ID_QWEN_1_5B.equals(modelId);
         rbModel15B.setChecked(is15B);
         rbModel05B.setChecked(!is15B);
-        cardModel15B.setBackgroundResource(is15B ? R.drawable.bg_pill_chip : R.drawable.bg_pill_badge);
-        cardModel05B.setBackgroundResource(!is15B ? R.drawable.bg_pill_chip : R.drawable.bg_pill_badge);
+        cardModel15B.setBackgroundResource(is15B ? R.drawable.bg_model_card_active : R.drawable.bg_model_card);
+        cardModel05B.setBackgroundResource(!is15B ? R.drawable.bg_model_card_active : R.drawable.bg_model_card);
     }
 
     private void submitUserInfo() {

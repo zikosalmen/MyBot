@@ -155,7 +155,11 @@ public class ModelLoadingActivity extends AppCompatActivity {
                         }
                 );
             } catch (Exception e) {
-                showFailureUi(getString(R.string.loading_download_error), e.getMessage());
+                String msg = (e instanceof java.net.UnknownHostException
+                        || e instanceof java.net.ConnectException)
+                        ? getString(R.string.error_no_internet_download)
+                        : e.getMessage();
+                showFailureUi(getString(R.string.loading_download_error), msg);
             }
         });
     }

@@ -242,6 +242,7 @@
     <string name="settings_model_delete">Delete</string>
     <string name="settings_model_deleted">Deleted model: %1$s</string>
     <string name="settings_model_download_error">Download error: %1$s</string>
+    <string name="error_no_internet_download">No internet connection. Turn off Airplane mode or enable Wi-Fi to download this model.</string>
     <string name="home_badge_ready_named">%1$s Offline</string>
     <string name="home_subtitle_ready_named">%1$s ready (%2$d MB) • 100%% offline</string>
 </resources>
