@@ -3,6 +3,7 @@ package com.example.chatbotlocal.ai;
 import android.content.Context;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Environment;
 import android.provider.OpenableColumns;
 
 import com.example.chatbotlocal.model.UserProfile;
@@ -115,6 +116,11 @@ public class ModelStorageHelper {
             dirs.add(externalBase);
         }
         dirs.add(new File("/data/local/tmp/llm"));
+        File publicDownloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+        if (publicDownloads != null) {
+            dirs.add(publicDownloads);
+        }
+        dirs.add(new File("/sdcard/models"));
         return dirs;
     }
 
@@ -163,7 +169,8 @@ public class ModelStorageHelper {
     }
 
     /**
-     * Télécharge automatiquement le modèle choisi depuis Hugging Face vers le stockage interne privé.
+     * Télécharge automatiquement le modèle choisi depuis Hugging Face vers le stockage interne privé,
+     * en reprenant là où le téléchargement s'est arrêté si un fichier .part existe déjà.
      */
     public static File downloadModel(
             Context context,
@@ -179,28 +186,48 @@ public class ModelStorageHelper {
         File modelsDir = getInternalModelsDir(context);
         File partFile = new File(modelsDir, model.getFileName() + ".part");
         File finalFile = new File(modelsDir, model.getFileName());
-        if (partFile.exists()) {
+
+        long resumeOffset = partFile.exists() ? partFile.length() : 0L;
+        HttpURLConnection connection = openConnectionFollowingRedirects(model.getDownloadUrl(), resumeOffset);
+        int responseCode = connection.getResponseCode();
+
+        if (responseCode == 416) {
+            connection.disconnect();
             //noinspection ResultOfMethodCallIgnored
             partFile.delete();
+            resumeOffset = 0L;
+            connection = openConnectionFollowingRedirects(model.getDownloadUrl(), 0L);
+            responseCode = connection.getResponseCode();
         }
 
-        HttpURLConnection connection = openConnectionFollowingRedirects(model.getDownloadUrl());
-        long totalBytes = connection.getContentLengthLong();
-        if (totalBytes <= 0) {
+        boolean appendMode = (responseCode == HttpURLConnection.HTTP_PARTIAL && resumeOffset > 0L);
+        long contentLength = connection.getContentLengthLong();
+        long totalBytes = parseTotalBytes(connection.getHeaderField("Content-Range"));
+        if (totalBytes <= 0L) {
+            totalBytes = appendMode && contentLength > 0L
+                    ? (resumeOffset + contentLength)
+                    : contentLength;
+        }
+        if (totalBytes <= 0L) {
             totalBytes = (long) model.getApproxSizeMb() * 1024L * 1024L;
         }
 
+        long downloaded = appendMode ? resumeOffset : 0L;
+        if (listener != null && downloaded > 0L) {
+            int startPercent = (int) Math.min(100L, (downloaded * 100L) / totalBytes);
+            listener.onProgress(downloaded, totalBytes, startPercent);
+        }
+
         try (InputStream in = new BufferedInputStream(connection.getInputStream(), 64 * 1024);
-             OutputStream out = new FileOutputStream(partFile)) {
+             OutputStream out = new FileOutputStream(partFile, appendMode)) {
             byte[] buffer = new byte[64 * 1024];
-            long downloaded = 0L;
             int lastPercent = -1;
             long lastNotifyTime = 0L;
             int bytesRead;
 
             while ((bytesRead = in.read(buffer)) != -1) {
                 if (cancelled != null && cancelled.get()) {
-                    throw new IOException("Téléchargement annulé.");
+                    throw new IOException("Téléchargement mis en pause.");
                 }
                 out.write(buffer, 0, bytesRead);
                 downloaded += bytesRead;
@@ -214,10 +241,6 @@ public class ModelStorageHelper {
                 }
             }
             out.flush();
-        } catch (IOException e) {
-            //noinspection ResultOfMethodCallIgnored
-            partFile.delete();
-            throw e;
         } finally {
             connection.disconnect();
         }
@@ -238,7 +261,26 @@ public class ModelStorageHelper {
         return finalFile;
     }
 
-    private static HttpURLConnection openConnectionFollowingRedirects(String urlString) throws IOException {
+    private static long parseTotalBytes(String contentRange) {
+        if (contentRange == null) {
+            return -1L;
+        }
+        int slash = contentRange.lastIndexOf('/');
+        if (slash == -1 || slash + 1 >= contentRange.length()) {
+            return -1L;
+        }
+        String totalStr = contentRange.substring(slash + 1).trim();
+        if ("*".equals(totalStr)) {
+            return -1L;
+        }
+        try {
+            return Long.parseLong(totalStr);
+        } catch (NumberFormatException e) {
+            return -1L;
+        }
+    }
+
+    private static HttpURLConnection openConnectionFollowingRedirects(String urlString, long rangeStart) throws IOException {
         String currentUrl = urlString;
         for (int i = 0; i < 6; i++) {
             URL url = new URL(currentUrl);
@@ -247,6 +289,9 @@ public class ModelStorageHelper {
             conn.setConnectTimeout(20_000);
             conn.setReadTimeout(30_000);
             conn.setRequestProperty("User-Agent", "ChatbotLocalAndroid/1.0");
+            if (rangeStart > 0L) {
+                conn.setRequestProperty("Range", "bytes=" + rangeStart + "-");
+            }
             int code = conn.getResponseCode();
             if (code == HttpURLConnection.HTTP_MOVED_TEMP
                     || code == HttpURLConnection.HTTP_MOVED_PERM
@@ -261,7 +306,7 @@ public class ModelStorageHelper {
                 currentUrl = new URL(url, location).toString();
                 continue;
             }
-            if (code >= 200 && code < 300) {
+            if ((code >= 200 && code < 300) || code == 416) {
                 return conn;
             }
             conn.disconnect();

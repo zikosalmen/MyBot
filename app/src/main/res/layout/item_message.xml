@@ -51,6 +51,48 @@
                 android:textIsSelectable="true"
                 android:textSize="15sp" />
 
+            <!-- Animation moderne de réflexion du modèle IA -->
+            <LinearLayout
+                android:id="@+id/layoutThinking"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <View
+                    android:id="@+id/dotThinking1"
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_thinking_dot" />
+
+                <View
+                    android:id="@+id/dotThinking2"
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_thinking_dot" />
+
+                <View
+                    android:id="@+id/dotThinking3"
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_thinking_dot" />
+
+                <TextView
+                    android:id="@+id/tvThinkingLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/chat_thinking_anim"
+                    android:textColor="@color/primary_dark"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/tvTime"
                 android:layout_width="wrap_content"

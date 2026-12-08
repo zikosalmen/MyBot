@@ -1,6 +1,7 @@
 package com.example.chatbotlocal.vue;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -13,6 +14,8 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -27,9 +30,12 @@ import com.example.chatbotlocal.database.ChatDbHelper;
 import com.example.chatbotlocal.model.AssistantMode;
 import com.example.chatbotlocal.model.UserProfile;
 import com.example.chatbotlocal.model.UserSettings;
+import com.example.chatbotlocal.utils.DocumentImportHelper;
 import com.example.chatbotlocal.utils.LanguageHelper;
 
 import java.io.File;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Écran d'accueil moderne de Chatbot Local :
@@ -47,6 +53,12 @@ public class HomeActivity extends AppCompatActivity {
     private TextView tvHomeTitle;
     private TextView tvModelHint;
     private EditText etHomePrompt;
+    private ImageButton btnHomeAttach;
+    private View layoutHomeAttachmentPreview;
+    private ProgressBar pbHomeAttachment;
+    private ImageView ivHomeAttachmentThumb;
+    private TextView tvHomeAttachmentName;
+    private ImageButton btnRemoveHomeAttachment;
     private ImageButton btnNewChat;
     private Button btnStartNewChat;
     private View btnHistory;
@@ -58,6 +70,29 @@ public class HomeActivity extends AppCompatActivity {
     private LocalLlmManager llmManager;
     private UserProfile userProfile;
     private UserSettings settings;
+    private final ExecutorService importExecutor = Executors.newSingleThreadExecutor();
+    private DocumentImportHelper.ImportedDocument pendingAttachment = null;
+    private boolean isExtractingAttachment = false;
+    private Uri pendingCameraUri = null;
+
+    private final ActivityResultLauncher<String[]> textPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(),
+                    uri -> handlePickedDocument(uri, DocumentImportHelper.ImportType.TEXT));
+
+    private final ActivityResultLauncher<String[]> photoPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(),
+                    uri -> handlePickedDocument(uri, DocumentImportHelper.ImportType.PHOTO));
+
+    private final ActivityResultLauncher<String[]> pdfPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(),
+                    uri -> handlePickedDocument(uri, DocumentImportHelper.ImportType.PDF));
+
+    private final ActivityResultLauncher<Uri> cameraLauncher =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), success -> {
+                if (success && pendingCameraUri != null) {
+                    handlePickedDocument(pendingCameraUri, DocumentImportHelper.ImportType.PHOTO);
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -123,6 +158,12 @@ public class HomeActivity extends AppCompatActivity {
         tvHomeTitle = findViewById(R.id.tvHomeTitle);
         tvModelHint = findViewById(R.id.tvModelHint);
         etHomePrompt = findViewById(R.id.etHomePrompt);
+        btnHomeAttach = findViewById(R.id.btnHomeAttach);
+        layoutHomeAttachmentPreview = findViewById(R.id.layoutHomeAttachmentPreview);
+        pbHomeAttachment = findViewById(R.id.pbHomeAttachment);
+        ivHomeAttachmentThumb = findViewById(R.id.ivHomeAttachmentThumb);
+        tvHomeAttachmentName = findViewById(R.id.tvHomeAttachmentName);
+        btnRemoveHomeAttachment = findViewById(R.id.btnRemoveHomeAttachment);
         btnNewChat = findViewById(R.id.btnNewChat);
         btnStartNewChat = findViewById(R.id.btnStartNewChat);
         btnHistory = findViewById(R.id.btnHistory);
@@ -199,9 +240,15 @@ public class HomeActivity extends AppCompatActivity {
     private void setupListeners() {
         btnStartNewChat.setOnClickListener(v -> openChat(AssistantMode.GENERAL, null));
 
+        btnHomeAttach.setOnClickListener(this::showAttachMenu);
+        btnRemoveHomeAttachment.setOnClickListener(v -> clearAttachment());
+
         btnNewChat.setOnClickListener(v -> {
+            if (isExtractingAttachment) {
+                return;
+            }
             String prompt = etHomePrompt.getText().toString().trim();
-            if (prompt.isEmpty()) {
+            if (prompt.isEmpty() && pendingAttachment == null) {
                 Toast.makeText(this, R.string.prompt_empty_warning, Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -222,11 +269,100 @@ public class HomeActivity extends AppCompatActivity {
         );
     }
 
+    private void showAttachMenu(View anchor) {
+        if (isExtractingAttachment) {
+            return;
+        }
+        DocumentImportHelper.showImportBottomSheet(
+                this,
+                () -> textPickerLauncher.launch(new String[]{"text/*", "application/json", "application/xml"}),
+                () -> photoPickerLauncher.launch(new String[]{"image/*"}),
+                () -> pdfPickerLauncher.launch(new String[]{"application/pdf"}),
+                this::launchCameraCapture
+        );
+    }
+
+    private void launchCameraCapture() {
+        try {
+            pendingCameraUri = DocumentImportHelper.createCameraOutputUri(this);
+            cameraLauncher.launch(pendingCameraUri);
+        } catch (Exception e) {
+            Toast.makeText(this, getString(R.string.attach_error, e.getMessage()), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void handlePickedDocument(Uri uri, DocumentImportHelper.ImportType type) {
+        if (uri == null) {
+            return;
+        }
+        String fileName = DocumentImportHelper.resolveFileName(this, uri, type);
+        isExtractingAttachment = true;
+        layoutHomeAttachmentPreview.setVisibility(View.VISIBLE);
+        pbHomeAttachment.setVisibility(View.VISIBLE);
+        ivHomeAttachmentThumb.setVisibility(View.GONE);
+        btnRemoveHomeAttachment.setVisibility(View.GONE);
+        tvHomeAttachmentName.setText(getString(R.string.attach_extracting, fileName));
+
+        importExecutor.execute(() -> {
+            try {
+                DocumentImportHelper.ImportedDocument doc = DocumentImportHelper.importDocument(HomeActivity.this, uri, type);
+                runOnUiThread(() -> {
+                    isExtractingAttachment = false;
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    pendingAttachment = doc;
+                    layoutHomeAttachmentPreview.setVisibility(View.VISIBLE);
+                    pbHomeAttachment.setVisibility(View.GONE);
+                    btnRemoveHomeAttachment.setVisibility(View.VISIBLE);
+                    tvHomeAttachmentName.setText(doc.getPreviewLabel());
+                    if (doc.getType() == DocumentImportHelper.ImportType.PHOTO && doc.getPreviewUri() != null) {
+                        ivHomeAttachmentThumb.setVisibility(View.VISIBLE);
+                        ivHomeAttachmentThumb.setImageURI(Uri.parse(doc.getPreviewUri()));
+                    } else {
+                        ivHomeAttachmentThumb.setVisibility(View.GONE);
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    isExtractingAttachment = false;
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    clearAttachment();
+                    Toast.makeText(
+                            HomeActivity.this,
+                            getString(R.string.attach_error, e.getMessage()),
+                            Toast.LENGTH_LONG
+                    ).show();
+                });
+            }
+        });
+    }
+
+    private void clearAttachment() {
+        pendingAttachment = null;
+        isExtractingAttachment = false;
+        layoutHomeAttachmentPreview.setVisibility(View.GONE);
+        pbHomeAttachment.setVisibility(View.GONE);
+        ivHomeAttachmentThumb.setVisibility(View.GONE);
+        ivHomeAttachmentThumb.setImageDrawable(null);
+    }
+
     private void openChat(AssistantMode mode, String initialPrompt) {
         Intent intent = new Intent(HomeActivity.this, ChatActivity.class);
         intent.putExtra(ChatActivity.EXTRA_MODE_ID, mode.getId());
         if (initialPrompt != null && !initialPrompt.isEmpty()) {
             intent.putExtra(ChatActivity.EXTRA_INITIAL_PROMPT, initialPrompt);
+        }
+        if (pendingAttachment != null) {
+            intent.putExtra(ChatActivity.EXTRA_ATTACHMENT_NAME, pendingAttachment.getFileName());
+            intent.putExtra(ChatActivity.EXTRA_ATTACHMENT_TEXT, pendingAttachment.getExtractedText());
+            intent.putExtra(ChatActivity.EXTRA_ATTACHMENT_TYPE, pendingAttachment.getType().name());
+            intent.putExtra(ChatActivity.EXTRA_ATTACHMENT_PREVIEW_LABEL, pendingAttachment.getPreviewLabel());
+            intent.putExtra(ChatActivity.EXTRA_ATTACHMENT_PREVIEW_URI, pendingAttachment.getPreviewUri());
+            intent.putExtra(ChatActivity.EXTRA_ATTACHMENT_TOTAL_CHARS, pendingAttachment.getTotalChars());
+            clearAttachment();
         }
         startActivity(intent);
     }
@@ -326,6 +462,7 @@ public class HomeActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        importExecutor.shutdownNow();
         if (dbHelper != null) {
             dbHelper.close();
         }

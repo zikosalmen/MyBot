@@ -245,4 +245,26 @@
     <string name="error_no_internet_download">Aucune connexion Internet. Désactivez le mode avion ou activez le Wi-Fi pour télécharger ce modèle.</string>
     <string name="home_badge_ready_named">%1$s Hors ligne</string>
     <string name="home_subtitle_ready_named">%1$s prêt (%2$d Mo) • 100 %% sans Internet</string>
+
+    <!-- Animation réflexion & Import Texte / Photo / PDF -->
+    <string name="chat_thinking_anim">Réflexion en cours…</string>
+    <string name="cd_attach">Importer texte, photo ou PDF</string>
+    <string name="cd_remove_attachment">Retirer le fichier</string>
+    <string name="attach_option_text">Fichier texte (.txt, .md, .csv…)</string>
+    <string name="attach_option_photo">Photo / Image (OCR)</string>
+    <string name="attach_option_pdf">Document PDF (.pdf)</string>
+    <string name="attach_extracting">Analyse de %1$s…</string>
+    <string name="attach_ready_summary">%1$s • %2$d car.</string>
+    <string name="attach_error">Erreur d\'import : %1$s</string>
+    <string name="attach_default_prompt">Analyse ce document importé et résume l\'essentiel.</string>
+    <string name="attach_default_photo_prompt">Décris et analyse cette photo en détail.</string>
+    <string name="attach_sheet_title">Importer un contenu</string>
+    <string name="attach_sheet_subtitle">Analyse locale 100 % hors ligne sur votre appareil</string>
+    <string name="attach_card_text">Texte</string>
+    <string name="attach_card_text_sub">.txt, .md, .csv</string>
+    <string name="attach_card_photo">Photo</string>
+    <string name="attach_card_photo_sub">Vision &amp; OCR</string>
+    <string name="attach_card_pdf">PDF</string>
+    <string name="attach_card_pdf_sub">Texte &amp; scan</string>
+    <string name="attach_take_photo">Prendre une photo avec la caméra</string>
 </resources>

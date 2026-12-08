@@ -234,4 +234,26 @@
     <string name="error_no_internet_download">لا يوجد اتصال بالإنترنت. يرجى إيقاف وضع الطيران أو تفعيل Wi-Fi لتنزيل النموذج.</string>
     <string name="home_badge_ready_named">%1$s دون إنترنت</string>
     <string name="home_subtitle_ready_named">%1$s جاهز (%2$d ميغابايت) • 100%% بدون إنترنت</string>
+
+    <!-- حركة التفكير واستيراد نص / صورة / PDF -->
+    <string name="chat_thinking_anim">جارٍ التفكير…</string>
+    <string name="cd_attach">استيراد نص أو صورة أو PDF</string>
+    <string name="cd_remove_attachment">إزالة المرفق</string>
+    <string name="attach_option_text">ملف نصي (.txt, .md, .csv…)</string>
+    <string name="attach_option_photo">صورة (استخراج النص OCR)</string>
+    <string name="attach_option_pdf">ملف PDF (.pdf)</string>
+    <string name="attach_extracting">جارٍ تحليل %1$s…</string>
+    <string name="attach_ready_summary">%1$s • %2$d حرفاً</string>
+    <string name="attach_error">خطأ في الاستيراد: %1$s</string>
+    <string name="attach_default_prompt">حلّل هذا المحتوى المستورد ولخّصه بوضوح.</string>
+    <string name="attach_default_photo_prompt">صِف هذه الصورة وحلّل محتواها بالتفصيل.</string>
+    <string name="attach_sheet_title">استيراد محتوى</string>
+    <string name="attach_sheet_subtitle">تحليل محلي 100% دون إنترنت على جهازك</string>
+    <string name="attach_card_text">نص</string>
+    <string name="attach_card_text_sub">.txt, .md, .csv</string>
+    <string name="attach_card_photo">صورة</string>
+    <string name="attach_card_photo_sub">رؤية و OCR</string>
+    <string name="attach_card_pdf">PDF</string>
+    <string name="attach_card_pdf_sub">نص ومسح</string>
+    <string name="attach_take_photo">التقاط صورة بالكاميرا</string>
 </resources>

@@ -12,6 +12,7 @@ public class Message {
     private String role;
     private String contenu;
     private String horodatage;
+    private transient boolean thinking;
 
     public Message() {
     }
@@ -73,5 +74,13 @@ public class Message {
 
     public boolean isUser() {
         return ROLE_USER.equals(role);
+    }
+
+    public boolean isThinking() {
+        return thinking;
+    }
+
+    public void setThinking(boolean thinking) {
+        this.thinking = thinking;
     }
 }

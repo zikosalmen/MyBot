@@ -245,4 +245,26 @@
     <string name="error_no_internet_download">No internet connection. Turn off Airplane mode or enable Wi-Fi to download this model.</string>
     <string name="home_badge_ready_named">%1$s Offline</string>
     <string name="home_subtitle_ready_named">%1$s ready (%2$d MB) • 100%% offline</string>
+
+    <!-- Thinking animation & Text / Photo / PDF import -->
+    <string name="chat_thinking_anim">Thinking…</string>
+    <string name="cd_attach">Import text, photo or PDF</string>
+    <string name="cd_remove_attachment">Remove attachment</string>
+    <string name="attach_option_text">Text file (.txt, .md, .csv…)</string>
+    <string name="attach_option_photo">Photo / Image (OCR)</string>
+    <string name="attach_option_pdf">PDF document (.pdf)</string>
+    <string name="attach_extracting">Reading %1$s…</string>
+    <string name="attach_ready_summary">%1$s • %2$d chars</string>
+    <string name="attach_error">Import error: %1$s</string>
+    <string name="attach_default_prompt">Analyze this imported content and summarize it clearly.</string>
+    <string name="attach_default_photo_prompt">Describe and analyze this photo in detail.</string>
+    <string name="attach_sheet_title">Import content</string>
+    <string name="attach_sheet_subtitle">100% offline on-device analysis</string>
+    <string name="attach_card_text">Text</string>
+    <string name="attach_card_text_sub">.txt, .md, .csv</string>
+    <string name="attach_card_photo">Photo</string>
+    <string name="attach_card_photo_sub">Vision &amp; OCR</string>
+    <string name="attach_card_pdf">PDF</string>
+    <string name="attach_card_pdf_sub">Text &amp; scan</string>
+    <string name="attach_take_photo">Take a photo with camera</string>
 </resources>
