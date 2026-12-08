@@ -256,4 +256,24 @@
     <string name="attach_card_pdf">PDF</string>
     <string name="attach_card_pdf_sub">نص ومسح</string>
     <string name="attach_take_photo">التقاط صورة بالكاميرا</string>
+
+    <!-- المحادثة الصوتية السريعة -->
+    <string name="cd_voice_mic">التحدث بالميكروفون</string>
+    <string name="cd_voice_auto_speak">القراءة الصوتية التلقائية</string>
+    <string name="action_speak">استماع</string>
+    <string name="voice_live_badge">محادثة صوتية مباشرة</string>
+    <string name="voice_state_listening">أستمع إليك…</string>
+    <string name="voice_state_thinking">تفكير سريع…</string>
+    <string name="voice_state_speaking">إجابة صوتية… (اضغط للمقاطعة)</string>
+    <string name="voice_state_paused">متوقف مؤقتاً — اضغط للتحدث</string>
+    <string name="voice_btn_interrupt">مقاطعة</string>
+    <string name="voice_btn_talk">تحدث</string>
+    <string name="voice_btn_close">إنهاء</string>
+    <string name="voice_unavailable">التعرف على الصوت غير متاح على هذا الجهاز.</string>
+    <string name="voice_error_permission">إذن الميكروفون مطلوب للمحادثة الصوتية.</string>
+    <string name="voice_error_no_speech">لم يتم التقاط صوت. اضغط تحدث للمحاولة مجدداً.</string>
+    <string name="voice_error_network">خدمة الصوت غير متوفرة دون حزمة محلية.</string>
+    <string name="voice_error_generic">خطأ صوتي — اضغط تحدث للمحاولة مجدداً.</string>
+    <string name="voice_auto_on">تم تفعيل القراءة الصوتية التلقائية</string>
+    <string name="voice_auto_off">تم إيقاف القراءة الصوتية التلقائية</string>
 </resources>

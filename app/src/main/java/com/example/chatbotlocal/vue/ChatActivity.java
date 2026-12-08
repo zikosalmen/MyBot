@@ -1,12 +1,15 @@
 package com.example.chatbotlocal.vue;
 
+import android.Manifest;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
@@ -18,10 +21,12 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -41,6 +46,7 @@ import com.example.chatbotlocal.model.UserProfile;
 import com.example.chatbotlocal.model.UserSettings;
 import com.example.chatbotlocal.utils.DocumentImportHelper;
 import com.example.chatbotlocal.utils.ExportHelper;
+import com.example.chatbotlocal.utils.VoiceAssistantManager;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -61,6 +67,7 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
     public static final String EXTRA_CONVERSATION_ID = "conversation_id";
     public static final String EXTRA_INITIAL_PROMPT = "initial_prompt";
     public static final String EXTRA_MODE_ID = "mode_id";
+    public static final String EXTRA_START_VOICE = "start_voice";
     public static final String EXTRA_ATTACHMENT_NAME = "attachment_name";
     public static final String EXTRA_ATTACHMENT_TEXT = "attachment_text";
     public static final String EXTRA_ATTACHMENT_TYPE = "attachment_type";
@@ -69,6 +76,7 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
     public static final String EXTRA_ATTACHMENT_TOTAL_CHARS = "attachment_total_chars";
 
     private ImageButton btnBack;
+    private ImageButton btnVoiceAutoSpeak;
     private ImageButton btnChatMenu;
     private TextView tvChatTitle;
     private TextView tvActiveModeBadge;
@@ -88,12 +96,21 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
     private ImageButton btnRemoveAttachment;
     private ImageButton btnAttach;
     private EditText etPrompt;
+    private ImageButton btnMic;
     private ImageButton btnSend;
     private ImageButton btnStop;
+
+    private View layoutVoiceOverlay;
+    private View viewVoicePulseHalo;
+    private TextView tvVoiceState;
+    private TextView tvVoiceTranscript;
+    private Button btnVoiceAction;
+    private Button btnCloseVoice;
 
     private ChatDbHelper dbHelper;
     private LocalLlmManager llmManager;
     private UserSettings settings;
+    private VoiceAssistantManager voiceManager;
     private MessageAdapter messageAdapter;
     private final List<Message> messageList = new ArrayList<>();
     private final ExecutorService importExecutor = Executors.newSingleThreadExecutor();
@@ -104,6 +121,18 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
     private DocumentImportHelper.ImportedDocument pendingAttachment = null;
     private boolean isExtractingAttachment = false;
     private Uri pendingCameraUri = null;
+    private boolean isVoiceModeActive = false;
+    private boolean isAutoSpeakEnabled = false;
+    private boolean pendingVoiceStart = false;
+
+    private final ActivityResultLauncher<String> micPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) {
+                    enterLiveVoiceMode();
+                } else {
+                    Toast.makeText(this, R.string.voice_error_permission, Toast.LENGTH_LONG).show();
+                }
+            });
 
     private final ActivityResultLauncher<String[]> textPickerLauncher =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(),
@@ -137,12 +166,26 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
         init();
         loadConversationIfNeeded();
         setupListeners();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (isVoiceModeActive) {
+                    exitLiveVoiceMode();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
         initializeLocalModel();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        if (voiceManager != null && settings != null) {
+            voiceManager.setPreferredLanguageCode(settings.getLanguageCode());
+        }
         if (messageAdapter != null) {
             messageAdapter.notifyDataSetChanged();
         }
@@ -151,6 +194,7 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
 
     private void init() {
         btnBack = findViewById(R.id.btnBack);
+        btnVoiceAutoSpeak = findViewById(R.id.btnVoiceAutoSpeak);
         btnChatMenu = findViewById(R.id.btnChatMenu);
         tvChatTitle = findViewById(R.id.tvChatTitle);
         tvActiveModeBadge = findViewById(R.id.tvActiveModeBadge);
@@ -170,20 +214,33 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
         btnRemoveAttachment = findViewById(R.id.btnRemoveAttachment);
         btnAttach = findViewById(R.id.btnAttach);
         etPrompt = findViewById(R.id.etPrompt);
+        btnMic = findViewById(R.id.btnMic);
         btnSend = findViewById(R.id.btnSend);
         btnStop = findViewById(R.id.btnStop);
+
+        layoutVoiceOverlay = findViewById(R.id.layoutVoiceOverlay);
+        viewVoicePulseHalo = findViewById(R.id.viewVoicePulseHalo);
+        tvVoiceState = findViewById(R.id.tvVoiceState);
+        tvVoiceTranscript = findViewById(R.id.tvVoiceTranscript);
+        btnVoiceAction = findViewById(R.id.btnVoiceAction);
+        btnCloseVoice = findViewById(R.id.btnCloseVoice);
 
         dbHelper = new ChatDbHelper(this);
         llmManager = LocalLlmManager.getInstance();
         settings = new UserSettings(this);
+        voiceManager = new VoiceAssistantManager(this, settings.getLanguageCode());
+        setupVoiceCallbacks();
+
         messageAdapter = new MessageAdapter(this, messageList);
         messageAdapter.setOnMessageActionListener(this);
         lvMessages.setAdapter(messageAdapter);
+        updateAutoSpeakButtonUi();
     }
 
     private void loadConversationIfNeeded() {
         conversationId = getIntent().getIntExtra(EXTRA_CONVERSATION_ID, -1);
         pendingInitialPrompt = getIntent().getStringExtra(EXTRA_INITIAL_PROMPT);
+        pendingVoiceStart = getIntent().getBooleanExtra(EXTRA_START_VOICE, false);
         String requestedMode = getIntent().getStringExtra(EXTRA_MODE_ID);
 
         String extraAttName = getIntent().getStringExtra(EXTRA_ATTACHMENT_NAME);
@@ -297,12 +354,174 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
         btnChatMenu.setOnClickListener(this::showChatMenu);
 
         btnSend.setOnClickListener(v -> sendPrompt(etPrompt.getText().toString().trim()));
+        btnMic.setOnClickListener(v -> requestVoiceMode());
+        btnVoiceAutoSpeak.setOnClickListener(v -> toggleAutoSpeak());
+        btnVoiceAction.setOnClickListener(v -> handleVoiceOverlayAction());
+        btnCloseVoice.setOnClickListener(v -> exitLiveVoiceMode());
         btnAttach.setOnClickListener(this::showAttachMenu);
         btnRemoveAttachment.setOnClickListener(v -> clearAttachment());
         btnStop.setOnClickListener(v -> {
             llmManager.cancelGeneration();
+            if (voiceManager != null) {
+                voiceManager.stopSpeaking();
+            }
             Toast.makeText(this, R.string.generation_stopped, Toast.LENGTH_SHORT).show();
         });
+    }
+
+    private void setupVoiceCallbacks() {
+        voiceManager.setListener(new VoiceAssistantManager.VoiceListener() {
+            @Override
+            public void onListeningStarted() {
+                if (!isVoiceModeActive) {
+                    return;
+                }
+                tvVoiceState.setText(R.string.voice_state_listening);
+                tvVoiceTranscript.setText("");
+                btnVoiceAction.setText(R.string.voice_btn_talk);
+            }
+
+            @Override
+            public void onRmsChanged(float rmsdB) {
+                if (!isVoiceModeActive) {
+                    return;
+                }
+                float clamped = Math.max(0f, Math.min(1f, rmsdB / 12f));
+                float scale = 1.0f + (clamped * 0.35f);
+                viewVoicePulseHalo.setScaleX(scale);
+                viewVoicePulseHalo.setScaleY(scale);
+                viewVoicePulseHalo.setAlpha(0.30f + (clamped * 0.45f));
+            }
+
+            @Override
+            public void onPartialTranscript(String partialText) {
+                if (!isVoiceModeActive) {
+                    return;
+                }
+                tvVoiceTranscript.setText(partialText);
+            }
+
+            @Override
+            public void onFinalTranscript(String finalText) {
+                if (!isVoiceModeActive) {
+                    return;
+                }
+                viewVoicePulseHalo.setScaleX(1.0f);
+                viewVoicePulseHalo.setScaleY(1.0f);
+                tvVoiceState.setText(R.string.voice_state_thinking);
+                tvVoiceTranscript.setText(finalText);
+                btnVoiceAction.setText(R.string.voice_btn_interrupt);
+                sendPrompt(finalText);
+            }
+
+            @Override
+            public void onSpeechError(int errorCode, String message) {
+                if (!isVoiceModeActive) {
+                    return;
+                }
+                viewVoicePulseHalo.setScaleX(1.0f);
+                viewVoicePulseHalo.setScaleY(1.0f);
+                tvVoiceState.setText(message);
+                btnVoiceAction.setText(R.string.voice_btn_talk);
+            }
+
+            @Override
+            public void onSpeakingStarted() {
+                if (!isVoiceModeActive) {
+                    return;
+                }
+                tvVoiceState.setText(R.string.voice_state_speaking);
+                btnVoiceAction.setText(R.string.voice_btn_interrupt);
+            }
+
+            @Override
+            public void onSpeakingFinished() {
+                if (!isVoiceModeActive) {
+                    return;
+                }
+                if (!llmManager.isGenerating() && !voiceManager.isListening()) {
+                    voiceManager.startListening();
+                }
+            }
+        });
+    }
+
+    private void toggleAutoSpeak() {
+        isAutoSpeakEnabled = !isAutoSpeakEnabled;
+        if (!isAutoSpeakEnabled && voiceManager != null) {
+            voiceManager.stopSpeaking();
+        }
+        updateAutoSpeakButtonUi();
+        Toast.makeText(
+                this,
+                isAutoSpeakEnabled ? R.string.voice_auto_on : R.string.voice_auto_off,
+                Toast.LENGTH_SHORT
+        ).show();
+    }
+
+    private void updateAutoSpeakButtonUi() {
+        btnVoiceAutoSpeak.setImageResource(
+                (isAutoSpeakEnabled || isVoiceModeActive) ? R.drawable.ic_volume_on : R.drawable.ic_volume_off
+        );
+    }
+
+    private void requestVoiceMode() {
+        if (!llmManager.isInitialized()) {
+            Toast.makeText(this, R.string.chat_loading_model, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                == PackageManager.PERMISSION_GRANTED) {
+            enterLiveVoiceMode();
+        } else {
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
+        }
+    }
+
+    private void enterLiveVoiceMode() {
+        if (!VoiceAssistantManager.isSpeechRecognitionAvailable(this)) {
+            Toast.makeText(this, R.string.voice_unavailable, Toast.LENGTH_LONG).show();
+            return;
+        }
+        isVoiceModeActive = true;
+        isAutoSpeakEnabled = true;
+        updateAutoSpeakButtonUi();
+        layoutVoiceOverlay.setVisibility(View.VISIBLE);
+        tvVoiceState.setText(R.string.voice_state_listening);
+        tvVoiceTranscript.setText("");
+        btnVoiceAction.setText(R.string.voice_btn_talk);
+        voiceManager.startListening();
+    }
+
+    private void handleVoiceOverlayAction() {
+        if (llmManager.isGenerating()) {
+            llmManager.cancelGeneration();
+            voiceManager.stopSpeaking();
+            voiceManager.startListening();
+            return;
+        }
+        if (voiceManager.isSpeaking()) {
+            voiceManager.stopSpeaking();
+            voiceManager.startListening();
+            return;
+        }
+        if (voiceManager.isListening()) {
+            voiceManager.stopListening();
+            tvVoiceState.setText(R.string.voice_state_paused);
+            btnVoiceAction.setText(R.string.voice_btn_talk);
+        } else {
+            voiceManager.startListening();
+        }
+    }
+
+    private void exitLiveVoiceMode() {
+        isVoiceModeActive = false;
+        if (voiceManager != null) {
+            voiceManager.cancelListening();
+            voiceManager.stopSpeaking();
+        }
+        layoutVoiceOverlay.setVisibility(View.GONE);
+        updateAutoSpeakButtonUi();
     }
 
     private void showAttachMenu(View anchor) {
@@ -548,6 +767,9 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
             sendPrompt(promptToRun);
         } else if (pendingAttachment != null) {
             sendPrompt("");
+        } else if (pendingVoiceStart) {
+            pendingVoiceStart = false;
+            requestVoiceMode();
         }
     }
 
@@ -627,6 +849,11 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
         scrollToBottom();
 
         UserProfile profile = dbHelper.getUserProfile();
+        if (voiceManager != null) {
+            voiceManager.resetStreamingCursor();
+        }
+        final boolean shouldSpeakReply = isVoiceModeActive || isAutoSpeakEnabled;
+
         llmManager.generateReplyAsync(
                 ctx.getSelectedMessages(),
                 llmPromptText,
@@ -646,6 +873,12 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
                                 currentBot.setContenu(partialText);
                                 messageAdapter.notifyDataSetChanged();
                                 scrollToBottom();
+                                if (isVoiceModeActive) {
+                                    tvVoiceTranscript.setText(partialText);
+                                }
+                                if (shouldSpeakReply && voiceManager != null) {
+                                    voiceManager.onStreamingToken(partialText);
+                                }
                             }
                         });
                     }
@@ -668,6 +901,12 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
                             messageAdapter.notifyDataSetChanged();
                             scrollToBottom();
                             setGeneratingUi(false);
+                            if (isVoiceModeActive) {
+                                tvVoiceTranscript.setText(finalAnswer);
+                            }
+                            if (shouldSpeakReply && voiceManager != null) {
+                                voiceManager.flushStreamingEnd(finalAnswer);
+                            }
                             maybeRefreshSummaryInBackground();
                         });
                     }
@@ -706,6 +945,10 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
                             messageAdapter.notifyDataSetChanged();
                             setGeneratingUi(false);
                             tvChatStatus.setText(errorMessage);
+                            if (isVoiceModeActive) {
+                                tvVoiceState.setText(errorMessage);
+                                btnVoiceAction.setText(R.string.voice_btn_talk);
+                            }
                         });
                     }
                 }
@@ -723,6 +966,13 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
     }
 
     // --- Actions sous les réponses de l'assistant ---
+
+    @Override
+    public void onSpeak(Message message) {
+        if (voiceManager != null && message != null) {
+            voiceManager.speakFullMessage(message.getContenu());
+        }
+    }
 
     @Override
     public void onCopy(Message message) {
@@ -910,6 +1160,9 @@ public class ChatActivity extends AppCompatActivity implements MessageAdapter.On
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (voiceManager != null) {
+            voiceManager.shutdown();
+        }
         importExecutor.shutdownNow();
         if (dbHelper != null) {
             dbHelper.close();

@@ -267,4 +267,24 @@
     <string name="attach_card_pdf">PDF</string>
     <string name="attach_card_pdf_sub">Text &amp; scan</string>
     <string name="attach_take_photo">Take a photo with camera</string>
+
+    <!-- Low-latency voice conversation -->
+    <string name="cd_voice_mic">Speak with microphone</string>
+    <string name="cd_voice_auto_speak">Auto voice playback</string>
+    <string name="action_speak">Listen</string>
+    <string name="voice_live_badge">Live Voice Conversation</string>
+    <string name="voice_state_listening">Listening…</string>
+    <string name="voice_state_thinking">Thinking quickly…</string>
+    <string name="voice_state_speaking">Speaking… (tap to interrupt)</string>
+    <string name="voice_state_paused">Paused — tap Talk to speak</string>
+    <string name="voice_btn_interrupt">Interrupt</string>
+    <string name="voice_btn_talk">Talk</string>
+    <string name="voice_btn_close">End</string>
+    <string name="voice_unavailable">Speech recognition is not available on this device.</string>
+    <string name="voice_error_permission">Microphone permission is required for voice chat.</string>
+    <string name="voice_error_no_speech">No speech detected. Tap Talk to try again.</string>
+    <string name="voice_error_network">Voice recognizer unavailable without offline pack.</string>
+    <string name="voice_error_generic">Voice error — tap Talk to retry.</string>
+    <string name="voice_auto_on">Auto voice replies enabled</string>
+    <string name="voice_auto_off">Auto voice replies muted</string>
 </resources>

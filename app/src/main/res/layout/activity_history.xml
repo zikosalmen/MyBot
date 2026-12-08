@@ -174,7 +174,7 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <ImageView
+            <com.example.chatbotlocal.vue.AnimatedOrbView
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:contentDescription="@string/app_name"

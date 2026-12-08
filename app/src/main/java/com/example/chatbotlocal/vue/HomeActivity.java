@@ -59,6 +59,7 @@ public class HomeActivity extends AppCompatActivity {
     private ImageView ivHomeAttachmentThumb;
     private TextView tvHomeAttachmentName;
     private ImageButton btnRemoveHomeAttachment;
+    private ImageButton btnHomeMic;
     private ImageButton btnNewChat;
     private Button btnStartNewChat;
     private View btnHistory;
@@ -164,6 +165,7 @@ public class HomeActivity extends AppCompatActivity {
         ivHomeAttachmentThumb = findViewById(R.id.ivHomeAttachmentThumb);
         tvHomeAttachmentName = findViewById(R.id.tvHomeAttachmentName);
         btnRemoveHomeAttachment = findViewById(R.id.btnRemoveHomeAttachment);
+        btnHomeMic = findViewById(R.id.btnHomeMic);
         btnNewChat = findViewById(R.id.btnNewChat);
         btnStartNewChat = findViewById(R.id.btnStartNewChat);
         btnHistory = findViewById(R.id.btnHistory);
@@ -242,6 +244,7 @@ public class HomeActivity extends AppCompatActivity {
 
         btnHomeAttach.setOnClickListener(this::showAttachMenu);
         btnRemoveHomeAttachment.setOnClickListener(v -> clearAttachment());
+        btnHomeMic.setOnClickListener(v -> openVoiceChat());
 
         btnNewChat.setOnClickListener(v -> {
             if (isExtractingAttachment) {
@@ -347,6 +350,13 @@ public class HomeActivity extends AppCompatActivity {
         pbHomeAttachment.setVisibility(View.GONE);
         ivHomeAttachmentThumb.setVisibility(View.GONE);
         ivHomeAttachmentThumb.setImageDrawable(null);
+    }
+
+    private void openVoiceChat() {
+        Intent intent = new Intent(HomeActivity.this, ChatActivity.class);
+        intent.putExtra(ChatActivity.EXTRA_MODE_ID, AssistantMode.GENERAL.getId());
+        intent.putExtra(ChatActivity.EXTRA_START_VOICE, true);
+        startActivity(intent);
     }
 
     private void openChat(AssistantMode mode, String initialPrompt) {

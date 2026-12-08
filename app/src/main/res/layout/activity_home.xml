@@ -125,7 +125,7 @@
                 android:elevation="6dp"
                 android:padding="8dp">
 
-                <ImageView
+                <com.example.chatbotlocal.vue.AnimatedOrbView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:contentDescription="@string/assistant_brand"
@@ -326,6 +326,17 @@
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_muted"
             android:textSize="15sp" />
+
+        <ImageButton
+            android:id="@+id/btnHomeMic"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_attach_button"
+            android:contentDescription="@string/cd_voice_mic"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_mic" />
 
         <ImageButton
             android:id="@+id/btnNewChat"

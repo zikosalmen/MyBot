@@ -3,6 +3,17 @@
 
     <!-- Permission INTERNET utilisée uniquement pour télécharger un modèle choisi lors de l'installation ; l'inférence IA reste 100% hors ligne -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Permission microphone pour la discussion vocale directe -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"

@@ -267,4 +267,24 @@
     <string name="attach_card_pdf">PDF</string>
     <string name="attach_card_pdf_sub">Texte &amp; scan</string>
     <string name="attach_take_photo">Prendre une photo avec la caméra</string>
+
+    <!-- Discussion vocale basse latence -->
+    <string name="cd_voice_mic">Parler au micro</string>
+    <string name="cd_voice_auto_speak">Lecture vocale automatique</string>
+    <string name="action_speak">Écouter</string>
+    <string name="voice_live_badge">Discussion vocale en direct</string>
+    <string name="voice_state_listening">Je vous écoute…</string>
+    <string name="voice_state_thinking">Réflexion rapide…</string>
+    <string name="voice_state_speaking">Réponse vocale… (touchez pour interrompre)</string>
+    <string name="voice_state_paused">Micro en pause — touchez pour parler</string>
+    <string name="voice_btn_interrupt">Interrompre</string>
+    <string name="voice_btn_talk">Parler</string>
+    <string name="voice_btn_close">Terminer</string>
+    <string name="voice_unavailable">La reconnaissance vocale n\'est pas disponible sur cet appareil.</string>
+    <string name="voice_error_permission">Permission microphone requise pour la discussion vocale.</string>
+    <string name="voice_error_no_speech">Aucune parole détectée. Touchez Parler pour réessayer.</string>
+    <string name="voice_error_network">Service vocal indisponible sans pack hors ligne.</string>
+    <string name="voice_error_generic">Erreur vocale — touchez Parler pour réessayer.</string>
+    <string name="voice_auto_on">Voix automatique activée</string>
+    <string name="voice_auto_off">Voix automatique désactivée</string>
 </resources>

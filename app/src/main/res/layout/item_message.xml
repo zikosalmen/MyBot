@@ -10,7 +10,7 @@
     android:paddingEnd="4dp"
     android:paddingBottom="2dp">
 
-    <ImageView
+    <com.example.chatbotlocal.vue.AnimatedOrbView
         android:id="@+id/ivBotAvatar"
         android:layout_width="28dp"
         android:layout_height="28dp"
@@ -112,6 +112,16 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/btnActionSpeak"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/action_speak"
+                android:padding="5dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_volume_on" />
 
             <ImageButton
                 android:id="@+id/btnActionCopy"

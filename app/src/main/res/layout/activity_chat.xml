@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_screen"
-    android:orientation="vertical"
     tools:context=".vue.ChatActivity">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
 
     <!-- En-tête moderne du chat -->
     <LinearLayout
@@ -31,7 +35,7 @@
             android:scaleType="centerInside"
             android:src="@drawable/ic_back" />
 
-        <ImageView
+        <com.example.chatbotlocal.vue.AnimatedOrbView
             android:layout_width="34dp"
             android:layout_height="34dp"
             android:layout_marginStart="8dp"
@@ -109,6 +113,17 @@
             android:textStyle="bold" />
 
         <ImageButton
+            android:id="@+id/btnVoiceAutoSpeak"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_icon_circle"
+            android:contentDescription="@string/cd_voice_auto_speak"
+            android:padding="8dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_volume_off" />
+
+        <ImageButton
             android:id="@+id/btnChatMenu"
             android:layout_width="38dp"
             android:layout_height="38dp"
@@ -133,7 +148,7 @@
             android:orientation="vertical"
             android:padding="24dp">
 
-            <ImageView
+            <com.example.chatbotlocal.vue.AnimatedOrbView
                 android:layout_width="72dp"
                 android:layout_height="72dp"
                 android:contentDescription="@string/app_name"
@@ -289,6 +304,17 @@
             android:textSize="15sp" />
 
         <ImageButton
+            android:id="@+id/btnMic"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_attach_button"
+            android:contentDescription="@string/cd_voice_mic"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_mic" />
+
+        <ImageButton
             android:id="@+id/btnSend"
             android:layout_width="44dp"
             android:layout_height="44dp"
@@ -313,3 +339,131 @@
     </LinearLayout>
 
 </LinearLayout>
+
+<!-- Panneau plein écran de discussion vocale directe -->
+<LinearLayout
+    android:id="@+id/layoutVoiceOverlay"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_home_gradient"
+    android:clickable="true"
+    android:elevation="14dp"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="28dp"
+    android:visibility="gone">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_pill_chip"
+        android:paddingStart="16dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="6dp"
+        android:text="@string/voice_live_badge"
+        android:textColor="@color/primary_dark"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <FrameLayout
+        android:layout_width="210dp"
+        android:layout_height="210dp"
+        android:gravity="center">
+
+        <View
+            android:id="@+id/viewVoicePulseHalo"
+            android:layout_width="196dp"
+            android:layout_height="196dp"
+            android:layout_gravity="center"
+            android:alpha="0.35"
+            android:background="@drawable/bg_attach_button" />
+
+        <FrameLayout
+            android:layout_width="156dp"
+            android:layout_height="156dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_orb_halo"
+            android:elevation="8dp"
+            android:padding="12dp">
+
+            <com.example.chatbotlocal.vue.AnimatedOrbView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/app_name"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ai_orb" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvVoiceState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="center"
+        android:text="@string/voice_state_listening"
+        android:textColor="@color/text_primary"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvVoiceTranscript"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:maxLines="4"
+        android:minHeight="64dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="15sp" />
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnVoiceAction"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_primary"
+            android:text="@string/voice_btn_talk"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnCloseVoice"
+            android:layout_width="120dp"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_pill_badge"
+            android:text="@string/voice_btn_close"
+            android:textAllCaps="false"
+            android:textColor="@color/status_warn"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+</LinearLayout>
+
+</FrameLayout>

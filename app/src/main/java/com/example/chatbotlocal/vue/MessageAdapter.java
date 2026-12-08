@@ -31,6 +31,7 @@ import java.util.List;
 public class MessageAdapter extends BaseAdapter {
 
     public interface OnMessageActionListener {
+        void onSpeak(Message message);
         void onCopy(Message message);
         void onShare(Message message);
         void onRegenerate(int position, Message message);
@@ -91,6 +92,7 @@ public class MessageAdapter extends BaseAdapter {
         TextView tvThinkingLabel = view.findViewById(R.id.tvThinkingLabel);
         TextView tvTime = view.findViewById(R.id.tvTime);
         LinearLayout layoutActions = view.findViewById(R.id.layoutMessageActions);
+        ImageButton btnSpeak = view.findViewById(R.id.btnActionSpeak);
         ImageButton btnCopy = view.findViewById(R.id.btnActionCopy);
         ImageButton btnShare = view.findViewById(R.id.btnActionShare);
         ImageButton btnRegenerate = view.findViewById(R.id.btnActionRegenerate);
@@ -101,7 +103,7 @@ public class MessageAdapter extends BaseAdapter {
         tvTime.setText(msg.getHorodatage());
 
         if (msg.isUser()) {
-            stopThinkingAnimation(layoutThinking, ivBotAvatar, dot1, dot2, dot3, tvThinkingLabel);
+            stopThinkingAnimation(layoutThinking, dot1, dot2, dot3, tvThinkingLabel);
             layoutThinking.setVisibility(View.GONE);
             tvContent.setVisibility(View.VISIBLE);
             tvContent.setText(msg.getContenu());
@@ -128,15 +130,16 @@ public class MessageAdapter extends BaseAdapter {
                 tvContent.setVisibility(View.GONE);
                 layoutThinking.setVisibility(View.VISIBLE);
                 layoutActions.setVisibility(View.GONE);
-                startThinkingAnimation(layoutThinking, ivBotAvatar, dot1, dot2, dot3, tvThinkingLabel);
+                startThinkingAnimation(layoutThinking, dot1, dot2, dot3, tvThinkingLabel);
             } else {
-                stopThinkingAnimation(layoutThinking, ivBotAvatar, dot1, dot2, dot3, tvThinkingLabel);
+                stopThinkingAnimation(layoutThinking, dot1, dot2, dot3, tvThinkingLabel);
                 layoutThinking.setVisibility(View.GONE);
                 tvContent.setVisibility(View.VISIBLE);
                 tvContent.setText(msg.getContenu());
 
                 if (showActions && actionListener != null) {
                     layoutActions.setVisibility(View.VISIBLE);
+                    btnSpeak.setOnClickListener(v -> actionListener.onSpeak(msg));
                     btnCopy.setOnClickListener(v -> actionListener.onCopy(msg));
                     btnShare.setOnClickListener(v -> actionListener.onShare(msg));
                     btnRegenerate.setOnClickListener(v -> actionListener.onRegenerate(position, msg));
@@ -152,7 +155,6 @@ public class MessageAdapter extends BaseAdapter {
 
     private void startThinkingAnimation(
             View containerTagHost,
-            View avatar,
             View dot1,
             View dot2,
             View dot3,
@@ -190,16 +192,6 @@ public class MessageAdapter extends BaseAdapter {
         labelPulse.setRepeatMode(ValueAnimator.REVERSE);
         animators.add(labelPulse);
 
-        ObjectAnimator avatarPulse = ObjectAnimator.ofPropertyValuesHolder(
-                avatar,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0f, 1.12f),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0f, 1.12f)
-        );
-        avatarPulse.setDuration(750L);
-        avatarPulse.setRepeatCount(ValueAnimator.INFINITE);
-        avatarPulse.setRepeatMode(ValueAnimator.REVERSE);
-        animators.add(avatarPulse);
-
         AnimatorSet set = new AnimatorSet();
         set.playTogether(animators);
         set.start();
@@ -208,7 +200,6 @@ public class MessageAdapter extends BaseAdapter {
 
     private void stopThinkingAnimation(
             View containerTagHost,
-            View avatar,
             View dot1,
             View dot2,
             View dot3,
@@ -219,7 +210,6 @@ public class MessageAdapter extends BaseAdapter {
             ((AnimatorSet) tag).cancel();
             containerTagHost.setTag(null);
         }
-        resetViewTransform(avatar, 1.0f);
         resetViewTransform(dot1, 1.0f);
         resetViewTransform(dot2, 1.0f);
         resetViewTransform(dot3, 1.0f);

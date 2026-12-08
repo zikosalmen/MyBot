@@ -23,7 +23,7 @@
             android:elevation="6dp"
             android:padding="8dp">
 
-            <ImageView
+            <com.example.chatbotlocal.vue.AnimatedOrbView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:contentDescription="@string/app_name"
